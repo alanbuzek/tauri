@@ -4304,6 +4304,9 @@ fn create_window<T: UserEvent, F: Fn(RawWindow) + Send + 'static>(
 
   let window = window_builder.inner.build(event_loop).unwrap();
 
+  #[cfg(target_os = "ios")]
+  window.set_prefers_home_indicator_hidden(true);
+
   #[cfg(feature = "tracing")]
   {
     drop(window_create_span);
