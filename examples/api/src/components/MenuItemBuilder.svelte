@@ -12,7 +12,7 @@ let kind = $state("Normal");
 let text = $state("");
 const icon = $state("");
 /** @type {import('@tauri-apps/api/menu').PredefinedMenuItemOptions['item'] | undefined} */
-let predefinedItem ;
+let predefinedItem;
 const checked = $state(true);
 
 const itemKinds = ["Normal", "Icon", "Check", "Predefined"];

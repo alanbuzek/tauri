@@ -77,7 +77,8 @@ export default defineConfig({
             text-darkSecondaryText
             hover:text-accent dark:hover:text-darkAccent
             hover:bg-darkHoverOverlay hover:border-l-4`,
-    nv_selected: "nv bg-darkHoverOverlay text-accent dark:text-darkAccent border-l-4",
+    nv_selected:
+      "nv bg-darkHoverOverlay text-accent dark:text-darkAccent border-l-4",
     note: `decoration-none flex-inline items-center relative p-2 rd-1
              border-l-4 border-accent dark:border-darkAccent
              bg-accent/10 dark:bg-darkAccent/10`,

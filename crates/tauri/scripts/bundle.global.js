@@ -1,5 +1,4 @@
 var __TAURI_IIFE__ = ((e) => {
-  
   function t(e, t, n, i) {
     if ("a" === n && !i)
       throw new TypeError("Private accessor was defined without a getter");
@@ -113,7 +112,8 @@ var __TAURI_IIFE__ = ((e) => {
       );
     },
     checkPermissions: async (e) => h(`plugin:${e}|check_permissions`),
-    convertFileSrc: (e, t = "asset") => window.__TAURI_INTERNALS__.convertFileSrc(e, t),
+    convertFileSrc: (e, t = "asset") =>
+      window.__TAURI_INTERNALS__.convertFileSrc(e, t),
     invoke: h,
     isTauri: () => !!(globalThis || window).isTauri,
     requestPermissions: async (e) => h(`plugin:${e}|request_permissions`),
@@ -157,17 +157,19 @@ var __TAURI_IIFE__ = ((e) => {
   var g = Object.freeze({ __proto__: null, Image: y, transformImage: _ });
   var b = Object.freeze({
     __proto__: null,
-    defaultWindowIcon: async () => h("plugin:app|default_window_icon").then((e) =>
-        e ? new y(e) : null,
-      ),
-    fetchDataStoreIdentifiers: async () => h("plugin:app|fetch_data_store_identifiers"),
+    defaultWindowIcon: async () =>
+      h("plugin:app|default_window_icon").then((e) => (e ? new y(e) : null)),
+    fetchDataStoreIdentifiers: async () =>
+      h("plugin:app|fetch_data_store_identifiers"),
     getIdentifier: async () => h("plugin:app|identifier"),
     getName: async () => h("plugin:app|name"),
     getTauriVersion: async () => h("plugin:app|tauri_version"),
     getVersion: async () => h("plugin:app|version"),
     hide: async () => h("plugin:app|app_hide"),
-    removeDataStore: async (e) => h("plugin:app|remove_data_store", { uuid: e }),
-    setDockVisibility: async (e) => h("plugin:app|set_dock_visibility", { visible: e }),
+    removeDataStore: async (e) =>
+      h("plugin:app|remove_data_store", { uuid: e }),
+    setDockVisibility: async (e) =>
+      h("plugin:app|set_dock_visibility", { visible: e }),
     setTheme: async (e) => h("plugin:app|set_app_theme", { theme: e }),
     show: async () => h("plugin:app|app_show"),
   });
@@ -863,10 +865,7 @@ var __TAURI_IIFE__ = ((e) => {
       },
       mockConvertFileSrc: (e) => {
         q(),
-          (window.__TAURI_INTERNALS__.convertFileSrc = (
-            t,
-            n = "asset",
-          ) => {
+          (window.__TAURI_INTERNALS__.convertFileSrc = (t, n = "asset") => {
             const i = encodeURIComponent(t);
             return "windows" === e
               ? `http://${n}.localhost/${i}`
@@ -926,42 +925,66 @@ var __TAURI_IIFE__ = ((e) => {
     get BaseDirectory() {
       return J;
     },
-    appCacheDir: async () => h("plugin:path|resolve_directory", { directory: J.AppCache }),
-    appConfigDir: async () => h("plugin:path|resolve_directory", { directory: J.AppConfig }),
-    appDataDir: async () => h("plugin:path|resolve_directory", { directory: J.AppData }),
-    appLocalDataDir: async () => h("plugin:path|resolve_directory", { directory: J.AppLocalData }),
-    appLogDir: async () => h("plugin:path|resolve_directory", { directory: J.AppLog }),
-    audioDir: async () => h("plugin:path|resolve_directory", { directory: J.Audio }),
+    appCacheDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.AppCache }),
+    appConfigDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.AppConfig }),
+    appDataDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.AppData }),
+    appLocalDataDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.AppLocalData }),
+    appLogDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.AppLog }),
+    audioDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Audio }),
     basename: async (e, t) => h("plugin:path|basename", { path: e, ext: t }),
-    cacheDir: async () => h("plugin:path|resolve_directory", { directory: J.Cache }),
-    configDir: async () => h("plugin:path|resolve_directory", { directory: J.Config }),
-    dataDir: async () => h("plugin:path|resolve_directory", { directory: J.Data }),
+    cacheDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Cache }),
+    configDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Config }),
+    dataDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Data }),
     delimiter: () => window.__TAURI_INTERNALS__.plugins.path.delimiter,
-    desktopDir: async () => h("plugin:path|resolve_directory", { directory: J.Desktop }),
+    desktopDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Desktop }),
     dirname: async (e) => h("plugin:path|dirname", { path: e }),
-    documentDir: async () => h("plugin:path|resolve_directory", { directory: J.Document }),
-    downloadDir: async () => h("plugin:path|resolve_directory", { directory: J.Download }),
-    executableDir: async () => h("plugin:path|resolve_directory", { directory: J.Executable }),
+    documentDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Document }),
+    downloadDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Download }),
+    executableDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Executable }),
     extname: async (e) => h("plugin:path|extname", { path: e }),
-    fontDir: async () => h("plugin:path|resolve_directory", { directory: J.Font }),
-    homeDir: async () => h("plugin:path|resolve_directory", { directory: J.Home }),
+    fontDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Font }),
+    homeDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Home }),
     isAbsolute: async (e) => h("plugin:path|is_absolute", { path: e }),
     join: async (...e) => h("plugin:path|join", { paths: e }),
-    localDataDir: async () => h("plugin:path|resolve_directory", { directory: J.LocalData }),
+    localDataDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.LocalData }),
     normalize: async (e) => h("plugin:path|normalize", { path: e }),
-    pictureDir: async () => h("plugin:path|resolve_directory", { directory: J.Picture }),
-    publicDir: async () => h("plugin:path|resolve_directory", { directory: J.Public }),
+    pictureDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Picture }),
+    publicDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Public }),
     resolve: async (...e) => h("plugin:path|resolve", { paths: e }),
-    resolveResource: async (e) => h("plugin:path|resolve_directory", {
+    resolveResource: async (e) =>
+      h("plugin:path|resolve_directory", {
         directory: J.Resource,
         path: e,
       }),
-    resourceDir: async () => h("plugin:path|resolve_directory", { directory: J.Resource }),
-    runtimeDir: async () => h("plugin:path|resolve_directory", { directory: J.Runtime }),
+    resourceDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Resource }),
+    runtimeDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Runtime }),
     sep: () => window.__TAURI_INTERNALS__.plugins.path.sep,
-    tempDir: async () => h("plugin:path|resolve_directory", { directory: J.Temp }),
-    templateDir: async () => h("plugin:path|resolve_directory", { directory: J.Template }),
-    videoDir: async () => h("plugin:path|resolve_directory", { directory: J.Video }),
+    tempDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Temp }),
+    templateDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Template }),
+    videoDir: async () =>
+      h("plugin:path|resolve_directory", { directory: J.Video }),
   });
   class K extends p {
     constructor(e, t) {
@@ -1592,12 +1615,15 @@ var __TAURI_IIFE__ = ((e) => {
       return Y;
     },
     Window: se,
-    availableMonitors: async () => h("plugin:window|available_monitors").then((e) => e.map(ue)),
+    availableMonitors: async () =>
+      h("plugin:window|available_monitors").then((e) => e.map(ue)),
     currentMonitor: async () => h("plugin:window|current_monitor").then(ue),
-    cursorPosition: async () => h("plugin:window|cursor_position").then((e) => new A(e)),
+    cursorPosition: async () =>
+      h("plugin:window|cursor_position").then((e) => new A(e)),
     getAllWindows: ie,
     getCurrentWindow: ne,
-    monitorFromPoint: async (e, t) => h("plugin:window|monitor_from_point", { x: e, y: t }).then(ue),
+    monitorFromPoint: async (e, t) =>
+      h("plugin:window|monitor_from_point", { x: e, y: t }).then(ue),
     primaryMonitor: async () => h("plugin:window|primary_monitor").then(ue),
   });
   function de() {

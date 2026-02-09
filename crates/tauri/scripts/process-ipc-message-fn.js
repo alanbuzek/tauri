@@ -4,7 +4,7 @@
 
 // this is a function and not an iife so use it carefully
 
-((message) => {
+(message) => {
   if (
     message instanceof ArrayBuffer ||
     ArrayBuffer.isView(message) ||
@@ -15,30 +15,29 @@
       data: message,
     };
   }
-    const data = JSON.stringify(message, (_k, val) => {
-      // if this value changes, make sure to update it in:
-      // 1. ipc.js
-      // 2. core.ts
-      const SERIALIZE_TO_IPC_FN = "__TAURI_TO_IPC_KEY__";
+  const data = JSON.stringify(message, (_k, val) => {
+    // if this value changes, make sure to update it in:
+    // 1. ipc.js
+    // 2. core.ts
+    const SERIALIZE_TO_IPC_FN = "__TAURI_TO_IPC_KEY__";
 
-      if (val instanceof Map) {
-        return Object.fromEntries(val.entries());
-      }if (val instanceof Uint8Array) {
-        return Array.from(val);
-      }if (val instanceof ArrayBuffer) {
-        return Array.from(new Uint8Array(val));
-      }if (
-        typeof val === "object" &&
-        val !== null &&
-        SERIALIZE_TO_IPC_FN in val
-      ) {
-        return val[SERIALIZE_TO_IPC_FN]();
-      }
-        return val;
-    });
+    if (val instanceof Map) {
+      return Object.fromEntries(val.entries());
+    }
+    if (val instanceof Uint8Array) {
+      return Array.from(val);
+    }
+    if (val instanceof ArrayBuffer) {
+      return Array.from(new Uint8Array(val));
+    }
+    if (typeof val === "object" && val !== null && SERIALIZE_TO_IPC_FN in val) {
+      return val[SERIALIZE_TO_IPC_FN]();
+    }
+    return val;
+  });
 
-    return {
-      contentType: "application/json",
-      data,
-    };
-});
+  return {
+    contentType: "application/json",
+    data,
+  };
+};

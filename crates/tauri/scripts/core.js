@@ -79,7 +79,8 @@
   }
 
   Object.defineProperty(window.__TAURI_INTERNALS__, "invoke", {
-    value: (cmd, payload = {}, options) => new Promise((resolve, reject) => {
+    value: (cmd, payload = {}, options) =>
+      new Promise((resolve, reject) => {
         const callback = registerCallback((r) => {
           resolve(r);
           unregisterCallback(error);

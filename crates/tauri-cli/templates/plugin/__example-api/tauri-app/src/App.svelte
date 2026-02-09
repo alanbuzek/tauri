@@ -1,5 +1,4 @@
 <script>
-
 import { ping } from "tauri-plugin-{{ plugin_name }}-api";
 
 let response = "";
