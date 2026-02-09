@@ -1,390 +1,390 @@
 <script>
-  import { onDestroy } from 'svelte'
-  import {
-    LogicalSize,
-    UserAttentionType,
-    PhysicalSize,
-    PhysicalPosition,
-    Effect,
-    EffectState,
-    ProgressBarStatus
-  } from '@tauri-apps/api/window'
-  import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
+import { onDestroy } from "svelte";
+import {
+  LogicalSize,
+  UserAttentionType,
+  PhysicalSize,
+  PhysicalPosition,
+  Effect,
+  EffectState,
+  ProgressBarStatus,
+} from "@tauri-apps/api/window";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
-  let { onMessage } = $props()
+const { onMessage } = $props();
 
-  const webview = WebviewWindow.getCurrent()
+const webview = WebviewWindow.getCurrent();
 
-  let selectedWebview = $state(webview.label)
-  const webviewMap = $state({
-    [webview.label]: webview
-  })
+const selectedWebview = $state(webview.label);
+const webviewMap = $state({
+  [webview.label]: webview,
+});
 
-  const cursorIconOptions = [
-    'default',
-    'crosshair',
-    'hand',
-    'arrow',
-    'move',
-    'text',
-    'wait',
-    'help',
-    'progress',
-    // something cannot be done
-    'notAllowed',
-    'contextMenu',
-    'cell',
-    'verticalText',
-    'alias',
-    'copy',
-    'noDrop',
-    // something can be grabbed
-    'grab',
-    /// something is grabbed
-    'grabbing',
-    'allScroll',
-    'zoomIn',
-    'zoomOut',
-    // edge is to be moved
-    'eResize',
-    'nResize',
-    'neResize',
-    'nwResize',
-    'sResize',
-    'seResize',
-    'swResize',
-    'wResize',
-    'ewResize',
-    'nsResize',
-    'neswResize',
-    'nwseResize',
-    'colResize',
-    'rowResize'
-  ]
+const cursorIconOptions = [
+  "default",
+  "crosshair",
+  "hand",
+  "arrow",
+  "move",
+  "text",
+  "wait",
+  "help",
+  "progress",
+  // something cannot be done
+  "notAllowed",
+  "contextMenu",
+  "cell",
+  "verticalText",
+  "alias",
+  "copy",
+  "noDrop",
+  // something can be grabbed
+  "grab",
+  /// something is grabbed
+  "grabbing",
+  "allScroll",
+  "zoomIn",
+  "zoomOut",
+  // edge is to be moved
+  "eResize",
+  "nResize",
+  "neResize",
+  "nwResize",
+  "sResize",
+  "seResize",
+  "swResize",
+  "wResize",
+  "ewResize",
+  "nsResize",
+  "neswResize",
+  "nwseResize",
+  "colResize",
+  "rowResize",
+];
 
-  const windowsEffects = [
-    'mica',
-    'blur',
-    'acrylic',
-    'tabbed',
-    'tabbedDark',
-    'tabbedLight'
-  ]
-  const isWindows = navigator.appVersion.includes('Windows')
-  const isMacOS = navigator.appVersion.includes('Macintosh')
-  let effectOptions = isWindows
-    ? windowsEffects
-    : Object.keys(Effect)
-        .map((effect) => Effect[effect])
-        .filter((e) => !windowsEffects.includes(e))
-  const effectStateOptions = Object.keys(EffectState).map(
-    (state) => EffectState[state]
-  )
+const windowsEffects = [
+  "mica",
+  "blur",
+  "acrylic",
+  "tabbed",
+  "tabbedDark",
+  "tabbedLight",
+];
+const isWindows = navigator.appVersion.includes("Windows");
+const isMacOS = navigator.appVersion.includes("Macintosh");
+const effectOptions = isWindows
+  ? windowsEffects
+  : Object.keys(Effect)
+      .map((effect) => Effect[effect])
+      .filter((e) => !windowsEffects.includes(e));
+const effectStateOptions = Object.keys(EffectState).map(
+  (state) => EffectState[state],
+);
 
-  const progressBarStatusOptions = Object.keys(ProgressBarStatus).map(
-    (s) => ProgressBarStatus[s]
-  )
+const progressBarStatusOptions = Object.keys(ProgressBarStatus).map(
+  (s) => ProgressBarStatus[s],
+);
 
-  const mainEl = document.querySelector('main')
+const mainEl = document.querySelector("main");
 
-  let newWebviewLabel = $state()
+const newWebviewLabel = $state();
 
-  let resizable = $state(true)
-  let maximizable = $state(true)
-  let minimizable = $state(true)
-  let closable = $state(true)
-  let maximized = $state(false)
-  let decorations = $state(true)
-  let alwaysOnTop = $state(false)
-  let alwaysOnBottom = $state(false)
-  let contentProtected = $state(false)
-  let fullscreen = $state(false)
-  let width = $state(null)
-  let height = $state(null)
-  let minWidth = $state(null)
-  let minHeight = $state(null)
-  let maxWidth = $state(null)
-  let maxHeight = $state(null)
-  let x = $state(null)
-  let y = $state(null)
-  let scaleFactor = $state(1)
-  let innerPosition = $state(new PhysicalPosition(0, 0))
-  let outerPosition = $state(new PhysicalPosition(0, 0))
-  let innerSize = $state(new PhysicalSize(0, 0))
-  let outerSize = $state(new PhysicalSize(0, 0))
-  let resizeEventUnlisten
-  let moveEventUnlisten
-  let cursorGrab = $state(false)
-  let cursorVisible = $state(true)
-  let cursorX = $state(null)
-  let cursorY = $state(null)
-  /** @type {import('@tauri-apps/api/window').CursorIcon} */
-  let cursorIcon = $state('default')
-  let cursorIgnoreEvents = $state(false)
-  let windowTitle = $state('Awesome Tauri Example!')
+const resizable = $state(true);
+const maximizable = $state(true);
+const minimizable = $state(true);
+const closable = $state(true);
+const maximized = $state(false);
+const decorations = $state(true);
+const alwaysOnTop = $state(false);
+const alwaysOnBottom = $state(false);
+const contentProtected = $state(false);
+const fullscreen = $state(false);
+let width = $state(null);
+let height = $state(null);
+const minWidth = $state(null);
+const minHeight = $state(null);
+const maxWidth = $state(null);
+const maxHeight = $state(null);
+let x = $state(null);
+let y = $state(null);
+let scaleFactor = $state(1);
+let innerPosition = $state(new PhysicalPosition(0, 0));
+let outerPosition = $state(new PhysicalPosition(0, 0));
+let innerSize = $state(new PhysicalSize(0, 0));
+let outerSize = $state(new PhysicalSize(0, 0));
+let resizeEventUnlisten;
+let moveEventUnlisten;
+const cursorGrab = $state(false);
+const cursorVisible = $state(true);
+const cursorX = $state(null);
+const cursorY = $state(null);
+/** @type {import('@tauri-apps/api/window').CursorIcon} */
+const cursorIcon = $state("default");
+const cursorIgnoreEvents = $state(false);
+const windowTitle = $state("Awesome Tauri Example!");
 
-  /** @type {import('@tauri-apps/api/window').Theme | 'auto'} */
-  let theme = $state('auto')
+/** @type {import('@tauri-apps/api/window').Theme | 'auto'} */
+let theme = $state("auto");
 
-  let effects = $state([])
-  let selectedEffect = $state()
-  let effectState = $state()
-  let effectRadius = $state()
-  let effectR = $state(),
-    effectG = $state(),
-    effectB = $state(),
-    effectA = $state()
+let effects = $state([]);
+const selectedEffect = $state();
+const effectState = $state();
+const effectRadius = $state();
+const effectR = $state(),
+  effectG = $state(),
+  effectB = $state(),
+  effectA = $state();
 
-  /** @type {ProgressBarStatus} */
-  let selectedProgressBarStatus = $state(ProgressBarStatus.None)
-  let progress = $state(0)
+/** @type {ProgressBarStatus} */
+const selectedProgressBarStatus = $state(ProgressBarStatus.None);
+const progress = $state(0);
 
-  let windowIconPath = $state()
+const windowIconPath = $state();
 
-  function setTitle() {
-    webviewMap[selectedWebview].setTitle(windowTitle)
+function setTitle() {
+  webviewMap[selectedWebview].setTitle(windowTitle);
+}
+
+async function hide() {
+  let visible = await webviewMap[selectedWebview].isVisible();
+  onMessage("window is " + (visible ? "visible" : "invisible"));
+  await webviewMap[selectedWebview].hide();
+
+  setTimeout(async () => {
+    visible = await webviewMap[selectedWebview].isVisible();
+    onMessage("window is " + (visible ? "visible" : "invisible"));
+
+    await webviewMap[selectedWebview].show();
+    visible = await webviewMap[selectedWebview].isVisible();
+    onMessage("window is " + (visible ? "visible" : "invisible"));
+  }, 2000);
+}
+
+async function disable() {
+  let enabled = await webviewMap[selectedWebview].isEnabled();
+  onMessage("window is " + (enabled ? "enabled" : "disabled"));
+
+  await webviewMap[selectedWebview].setEnabled(false);
+
+  setTimeout(async () => {
+    enabled = await webviewMap[selectedWebview].isEnabled();
+    onMessage("window is " + (enabled ? "enabled" : "disabled"));
+
+    await webviewMap[selectedWebview].setEnabled(true);
+    enabled = await webviewMap[selectedWebview].isEnabled();
+    onMessage("window is " + (enabled ? "enabled" : "disabled"));
+  }, 2000);
+}
+
+function minimize() {
+  webviewMap[selectedWebview].minimize();
+  setTimeout(webviewMap[selectedWebview].unminimize, 2000);
+}
+
+function changeIcon() {
+  webviewMap[selectedWebview].setIcon(windowIconPath);
+}
+
+function createWebviewWindow() {
+  if (!newWebviewLabel) return;
+
+  const label = `main-${newWebviewLabel}`;
+  const webview = new WebviewWindow(label);
+  webviewMap[label] = webview;
+  webview.once("tauri://error", (e) => {
+    onMessage("Error creating new webview " + JSON.stringify(e));
+  });
+  webview.once("tauri://created", () => {
+    onMessage("webview created");
+  });
+}
+
+function loadWindowSize() {
+  webviewMap[selectedWebview].innerSize().then((response) => {
+    innerSize = response;
+    width = innerSize.width;
+    height = innerSize.height;
+  });
+  webviewMap[selectedWebview].outerSize().then((response) => {
+    outerSize = response;
+  });
+}
+
+function loadWindowPosition() {
+  webviewMap[selectedWebview].innerPosition().then((response) => {
+    innerPosition = response;
+  });
+  webviewMap[selectedWebview].outerPosition().then((response) => {
+    outerPosition = response;
+    x = outerPosition.x;
+    y = outerPosition.y;
+  });
+}
+
+async function addWindowEventListeners(window) {
+  if (!window) return;
+  resizeEventUnlisten?.();
+  moveEventUnlisten?.();
+  moveEventUnlisten = await window.listen("tauri://move", loadWindowPosition);
+  resizeEventUnlisten = await window.listen("tauri://resize", loadWindowSize);
+}
+
+async function requestUserAttention() {
+  await webviewMap[selectedWebview].minimize();
+  await webviewMap[selectedWebview].requestUserAttention(
+    UserAttentionType.Critical,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  await webviewMap[selectedWebview].requestUserAttention(null);
+}
+
+async function switchTheme() {
+  switch (theme) {
+    case "dark":
+      theme = "light";
+      break;
+    case "light":
+      theme = "auto";
+      break;
+    case "auto":
+      theme = "dark";
+      break;
+  }
+  await webviewMap[selectedWebview].setTheme(theme === "auto" ? null : theme);
+}
+
+async function updateProgressBar() {
+  webviewMap[selectedWebview]?.setProgressBar({
+    status: selectedProgressBarStatus,
+    progress,
+  });
+}
+
+async function addEffect() {
+  if (!effects.includes(selectedEffect)) {
+    effects = [...effects, selectedEffect];
   }
 
-  async function hide() {
-    let visible = await webviewMap[selectedWebview].isVisible()
-    onMessage('window is ' + (visible ? 'visible' : 'invisible'))
-    await webviewMap[selectedWebview].hide()
-
-    setTimeout(async () => {
-      visible = await webviewMap[selectedWebview].isVisible()
-      onMessage('window is ' + (visible ? 'visible' : 'invisible'))
-
-      await webviewMap[selectedWebview].show()
-      visible = await webviewMap[selectedWebview].isVisible()
-      onMessage('window is ' + (visible ? 'visible' : 'invisible'))
-    }, 2000)
+  const payload = {
+    effects,
+    state: effectState,
+    radius: effectRadius,
+  };
+  if (
+    Number.isInteger(effectR) &&
+    Number.isInteger(effectG) &&
+    Number.isInteger(effectB) &&
+    Number.isInteger(effectA)
+  ) {
+    payload.color = [effectR, effectG, effectB, effectA];
   }
 
-  async function disable() {
-    let enabled = await webviewMap[selectedWebview].isEnabled()
-    onMessage('window is ' + (enabled ? 'enabled' : 'disabled'))
+  mainEl.classList.remove("bg-primary");
+  mainEl.classList.remove("dark:bg-darkPrimary");
+  await webviewMap[selectedWebview].clearEffects();
+  await webviewMap[selectedWebview].setEffects(payload);
+}
 
-    await webviewMap[selectedWebview].setEnabled(false)
+async function clearEffects() {
+  effects = [];
+  await webviewMap[selectedWebview].clearEffects();
+  mainEl.classList.add("bg-primary");
+  mainEl.classList.add("dark:bg-darkPrimary");
+}
 
-    setTimeout(async () => {
-      enabled = await webviewMap[selectedWebview].isEnabled()
-      onMessage('window is ' + (enabled ? 'enabled' : 'disabled'))
+async function updatePosition() {
+  webviewMap[selectedWebview]?.setPosition(new PhysicalPosition(x, y));
+}
 
-      await webviewMap[selectedWebview].setEnabled(true)
-      enabled = await webviewMap[selectedWebview].isEnabled()
-      onMessage('window is ' + (enabled ? 'enabled' : 'disabled'))
-    }, 2000)
-  }
+async function updateSize() {
+  webviewMap[selectedWebview]?.setSize(new PhysicalSize(width, height));
+}
 
-  function minimize() {
-    webviewMap[selectedWebview].minimize()
-    setTimeout(webviewMap[selectedWebview].unminimize, 2000)
-  }
+$effect(() => {
+  webviewMap[selectedWebview];
+  loadWindowPosition();
+  loadWindowSize();
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setResizable(resizable);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setMaximizable(maximizable);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setMinimizable(minimizable);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setClosable(closable);
+});
+$effect(() => {
+  maximized
+    ? webviewMap[selectedWebview]?.maximize()
+    : webviewMap[selectedWebview]?.unmaximize();
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setDecorations(decorations);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setAlwaysOnTop(alwaysOnTop);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setAlwaysOnBottom(alwaysOnBottom);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setContentProtected(contentProtected);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setFullscreen(fullscreen);
+});
 
-  function changeIcon() {
-    webviewMap[selectedWebview].setIcon(windowIconPath)
-  }
-
-  function createWebviewWindow() {
-    if (!newWebviewLabel) return
-
-    const label = `main-${newWebviewLabel}`
-    const webview = new WebviewWindow(label)
-    webviewMap[label] = webview
-    webview.once('tauri://error', function (e) {
-      onMessage('Error creating new webview ' + JSON.stringify(e))
-    })
-    webview.once('tauri://created', function () {
-      onMessage('webview created')
-    })
-  }
-
-  function loadWindowSize() {
-    webviewMap[selectedWebview].innerSize().then((response) => {
-      innerSize = response
-      width = innerSize.width
-      height = innerSize.height
-    })
-    webviewMap[selectedWebview].outerSize().then((response) => {
-      outerSize = response
-    })
-  }
-
-  function loadWindowPosition() {
-    webviewMap[selectedWebview].innerPosition().then((response) => {
-      innerPosition = response
-    })
-    webviewMap[selectedWebview].outerPosition().then((response) => {
-      outerPosition = response
-      x = outerPosition.x
-      y = outerPosition.y
-    })
-  }
-
-  async function addWindowEventListeners(window) {
-    if (!window) return
-    resizeEventUnlisten?.()
-    moveEventUnlisten?.()
-    moveEventUnlisten = await window.listen('tauri://move', loadWindowPosition)
-    resizeEventUnlisten = await window.listen('tauri://resize', loadWindowSize)
-  }
-
-  async function requestUserAttention() {
-    await webviewMap[selectedWebview].minimize()
-    await webviewMap[selectedWebview].requestUserAttention(
-      UserAttentionType.Critical
-    )
-    await new Promise((resolve) => setTimeout(resolve, 3000))
-    await webviewMap[selectedWebview].requestUserAttention(null)
-  }
-
-  async function switchTheme() {
-    switch (theme) {
-      case 'dark':
-        theme = 'light'
-        break
-      case 'light':
-        theme = 'auto'
-        break
-      case 'auto':
-        theme = 'dark'
-        break
-    }
-    await webviewMap[selectedWebview].setTheme(theme === 'auto' ? null : theme)
-  }
-
-  async function updateProgressBar() {
-    webviewMap[selectedWebview]?.setProgressBar({
-      status: selectedProgressBarStatus,
-      progress
-    })
-  }
-
-  async function addEffect() {
-    if (!effects.includes(selectedEffect)) {
-      effects = [...effects, selectedEffect]
-    }
-
-    const payload = {
-      effects,
-      state: effectState,
-      radius: effectRadius
-    }
-    if (
-      Number.isInteger(effectR)
-      && Number.isInteger(effectG)
-      && Number.isInteger(effectB)
-      && Number.isInteger(effectA)
-    ) {
-      payload.color = [effectR, effectG, effectB, effectA]
-    }
-
-    mainEl.classList.remove('bg-primary')
-    mainEl.classList.remove('dark:bg-darkPrimary')
-    await webviewMap[selectedWebview].clearEffects()
-    await webviewMap[selectedWebview].setEffects(payload)
-  }
-
-  async function clearEffects() {
-    effects = []
-    await webviewMap[selectedWebview].clearEffects()
-    mainEl.classList.add('bg-primary')
-    mainEl.classList.add('dark:bg-darkPrimary')
-  }
-
-  async function updatePosition() {
-    webviewMap[selectedWebview]?.setPosition(new PhysicalPosition(x, y))
-  }
-
-  async function updateSize() {
-    webviewMap[selectedWebview]?.setSize(new PhysicalSize(width, height))
-  }
-
-  $effect(() => {
-    webviewMap[selectedWebview]
-    loadWindowPosition()
-    loadWindowSize()
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setResizable(resizable)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setMaximizable(maximizable)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setMinimizable(minimizable)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setClosable(closable)
-  })
-  $effect(() => {
-    maximized
-      ? webviewMap[selectedWebview]?.maximize()
-      : webviewMap[selectedWebview]?.unmaximize()
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setDecorations(decorations)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setAlwaysOnTop(alwaysOnTop)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setAlwaysOnBottom(alwaysOnBottom)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setContentProtected(contentProtected)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setFullscreen(fullscreen)
-  })
-
-  $effect(() => {
-    minWidth && minHeight
-      ? webviewMap[selectedWebview]?.setMinSize(
-          new LogicalSize(minWidth, minHeight)
-        )
-      : webviewMap[selectedWebview]?.setMinSize(null)
-  })
-  $effect(() => {
-    maxWidth > 800 && maxHeight > 400
-      ? webviewMap[selectedWebview]?.setMaxSize(
-          new LogicalSize(maxWidth, maxHeight)
-        )
-      : webviewMap[selectedWebview]?.setMaxSize(null)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]
-      ?.scaleFactor()
-      .then((factor) => (scaleFactor = factor))
-  })
-  $effect(() => {
-    addWindowEventListeners(webviewMap[selectedWebview])
-  })
-
-  $effect(() => {
-    webviewMap[selectedWebview]?.setCursorGrab(cursorGrab)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setCursorVisible(cursorVisible)
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setCursorIcon(cursorIcon)
-  })
-  $effect(() => {
-    cursorX !== null
-      && cursorY !== null
-      && webviewMap[selectedWebview]?.setCursorPosition(
-        new PhysicalPosition(cursorX, cursorY)
+$effect(() => {
+  minWidth && minHeight
+    ? webviewMap[selectedWebview]?.setMinSize(
+        new LogicalSize(minWidth, minHeight),
       )
-  })
-  $effect(() => {
-    webviewMap[selectedWebview]?.setIgnoreCursorEvents(cursorIgnoreEvents)
-  })
+    : webviewMap[selectedWebview]?.setMinSize(null);
+});
+$effect(() => {
+  maxWidth > 800 && maxHeight > 400
+    ? webviewMap[selectedWebview]?.setMaxSize(
+        new LogicalSize(maxWidth, maxHeight),
+      )
+    : webviewMap[selectedWebview]?.setMaxSize(null);
+});
+$effect(() => {
+  webviewMap[selectedWebview]
+    ?.scaleFactor()
+    .then((factor) => (scaleFactor = factor));
+});
+$effect(() => {
+  addWindowEventListeners(webviewMap[selectedWebview]);
+});
 
-  onDestroy(() => {
-    resizeEventUnlisten?.()
-    moveEventUnlisten?.()
-  })
+$effect(() => {
+  webviewMap[selectedWebview]?.setCursorGrab(cursorGrab);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setCursorVisible(cursorVisible);
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setCursorIcon(cursorIcon);
+});
+$effect(() => {
+  cursorX !== null &&
+    cursorY !== null &&
+    webviewMap[selectedWebview]?.setCursorPosition(
+      new PhysicalPosition(cursorX, cursorY),
+    );
+});
+$effect(() => {
+  webviewMap[selectedWebview]?.setIgnoreCursorEvents(cursorIgnoreEvents);
+});
+
+onDestroy(() => {
+  resizeEventUnlisten?.();
+  moveEventUnlisten?.();
+});
 </script>
 
 <div class="flex flex-col children:grow gap-8 mb-4">

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-import 'uno.css'
-import './app.css'
-import App from './App.svelte'
-import { mount } from 'svelte'
+import "uno.css";
+import "./app.css";
+import App from "./App.svelte";
+import { mount } from "svelte";
 
 const app = mount(App, {
-  target: document.querySelector('#app')
-})
+  target: document.querySelector("#app"),
+});
 
-export default app
+export default app;

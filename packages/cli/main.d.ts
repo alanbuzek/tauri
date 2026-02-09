@@ -7,5 +7,5 @@
 
 export function run(
   args: Array<string>,
-  binName?: string | undefined | null
-): Promise<void>
+  binName?: string | undefined | null,
+): Promise<void>;

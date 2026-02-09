@@ -1,16 +1,21 @@
 <script>
-  import Greet from './lib/Greet.svelte'
-  import { ping } from 'tauri-plugin-{{ plugin_name }}-api'
 
-	let response = ''
+import { ping } from "tauri-plugin-{{ plugin_name }}-api";
 
-	function updateResponse(returnValue) {
-		response += `[${new Date().toLocaleTimeString()}] ` + (typeof returnValue === 'string' ? returnValue : JSON.stringify(returnValue)) + '<br>'
-	}
+let response = "";
 
-	function _ping() {
-		ping("Pong!").then(updateResponse).catch(updateResponse)
-	}
+function updateResponse(returnValue) {
+  response +=
+    `[${new Date().toLocaleTimeString()}] ` +
+    (typeof returnValue === "string"
+      ? returnValue
+      : JSON.stringify(returnValue)) +
+    "<br>";
+}
+
+function _ping() {
+  ping("Pong!").then(updateResponse).catch(updateResponse);
+}
 </script>
 
 <main class="container">

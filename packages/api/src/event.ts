@@ -9,39 +9,39 @@
  * @module
  */
 
-import { invoke, transformCallback } from './core'
+import { invoke, transformCallback } from "./core";
 
 declare global {
   interface Window {
     __TAURI_EVENT_PLUGIN_INTERNALS__: {
-      unregisterListener: (event: string, eventId: number) => void
-    }
+      unregisterListener: (event: string, eventId: number) => void;
+    };
   }
 }
 
 type EventTarget =
-  | { kind: 'Any' }
-  | { kind: 'AnyLabel'; label: string }
-  | { kind: 'App' }
-  | { kind: 'Window'; label: string }
-  | { kind: 'Webview'; label: string }
-  | { kind: 'WebviewWindow'; label: string }
+  | { kind: "Any" }
+  | { kind: "AnyLabel"; label: string }
+  | { kind: "App" }
+  | { kind: "Window"; label: string }
+  | { kind: "Webview"; label: string }
+  | { kind: "WebviewWindow"; label: string };
 
 interface Event<T> {
   /** Event name */
-  event: EventName
+  event: EventName;
   /** Event identifier used to unlisten */
-  id: number
+  id: number;
   /** Event payload */
-  payload: T
+  payload: T;
 }
 
-type EventCallback<T> = (event: Event<T>) => void
+type EventCallback<T> = (event: Event<T>) => void;
 
 // TODO(v3): mark this as Promise<void>
-type UnlistenFn = () => void
+type UnlistenFn = () => void;
 
-type EventName = `${TauriEvent}` | (string & Record<never, never>)
+type EventName = `${TauriEvent}` | (string & Record<never, never>);
 
 interface Options {
   /**
@@ -49,27 +49,27 @@ interface Options {
    *
    * If a string is provided, {@link EventTarget.AnyLabel} is used.
    */
-  target?: string | EventTarget
+  target?: string | EventTarget;
 }
 
 /**
  * @since 1.1.0
  */
 enum TauriEvent {
-  WINDOW_RESIZED = 'tauri://resize',
-  WINDOW_MOVED = 'tauri://move',
-  WINDOW_CLOSE_REQUESTED = 'tauri://close-requested',
-  WINDOW_DESTROYED = 'tauri://destroyed',
-  WINDOW_FOCUS = 'tauri://focus',
-  WINDOW_BLUR = 'tauri://blur',
-  WINDOW_SCALE_FACTOR_CHANGED = 'tauri://scale-change',
-  WINDOW_THEME_CHANGED = 'tauri://theme-changed',
-  WINDOW_CREATED = 'tauri://window-created',
-  WEBVIEW_CREATED = 'tauri://webview-created',
-  DRAG_ENTER = 'tauri://drag-enter',
-  DRAG_OVER = 'tauri://drag-over',
-  DRAG_DROP = 'tauri://drag-drop',
-  DRAG_LEAVE = 'tauri://drag-leave'
+  WINDOW_RESIZED = "tauri://resize",
+  WINDOW_MOVED = "tauri://move",
+  WINDOW_CLOSE_REQUESTED = "tauri://close-requested",
+  WINDOW_DESTROYED = "tauri://destroyed",
+  WINDOW_FOCUS = "tauri://focus",
+  WINDOW_BLUR = "tauri://blur",
+  WINDOW_SCALE_FACTOR_CHANGED = "tauri://scale-change",
+  WINDOW_THEME_CHANGED = "tauri://theme-changed",
+  WINDOW_CREATED = "tauri://window-created",
+  WEBVIEW_CREATED = "tauri://webview-created",
+  DRAG_ENTER = "tauri://drag-enter",
+  DRAG_OVER = "tauri://drag-over",
+  DRAG_DROP = "tauri://drag-drop",
+  DRAG_LEAVE = "tauri://drag-leave",
 }
 
 /**
@@ -81,11 +81,11 @@ enum TauriEvent {
  * @returns
  */
 async function _unlisten(event: string, eventId: number): Promise<void> {
-  window.__TAURI_EVENT_PLUGIN_INTERNALS__.unregisterListener(event, eventId)
-  await invoke('plugin:event|unlisten', {
+  window.__TAURI_EVENT_PLUGIN_INTERNALS__.unregisterListener(event, eventId);
+  await invoke("plugin:event|unlisten", {
     event,
-    eventId
-  })
+    eventId,
+  });
 }
 
 /**
@@ -113,19 +113,19 @@ async function _unlisten(event: string, eventId: number): Promise<void> {
 async function listen<T>(
   event: EventName,
   handler: EventCallback<T>,
-  options?: Options
+  options?: Options,
 ): Promise<UnlistenFn> {
   const target: EventTarget =
-    typeof options?.target === 'string'
-      ? { kind: 'AnyLabel', label: options.target }
-      : (options?.target ?? { kind: 'Any' })
-  return invoke<number>('plugin:event|listen', {
+    typeof options?.target === "string"
+      ? { kind: "AnyLabel", label: options.target }
+      : (options?.target ?? { kind: "Any" });
+  return invoke<number>("plugin:event|listen", {
     event,
     target,
-    handler: transformCallback(handler)
+    handler: transformCallback(handler),
   }).then((eventId) => {
-    return async () => _unlisten(event, eventId)
-  })
+    return async () => _unlisten(event, eventId);
+  });
 }
 
 /**
@@ -157,16 +157,16 @@ async function listen<T>(
 async function once<T>(
   event: EventName,
   handler: EventCallback<T>,
-  options?: Options
+  options?: Options,
 ): Promise<UnlistenFn> {
   return listen<T>(
     event,
     (eventData) => {
-      void _unlisten(event, eventData.id)
-      handler(eventData)
+      void _unlisten(event, eventData.id);
+      handler(eventData);
     },
-    options
-  )
+    options,
+  );
 }
 
 /**
@@ -184,10 +184,10 @@ async function once<T>(
  * @since 1.0.0
  */
 async function emit<T>(event: string, payload?: T): Promise<void> {
-  await invoke('plugin:event|emit', {
+  await invoke("plugin:event|emit", {
     event,
-    payload
-  })
+    payload,
+  });
 }
 
 /**
@@ -208,15 +208,15 @@ async function emit<T>(event: string, payload?: T): Promise<void> {
 async function emitTo<T>(
   target: EventTarget | string,
   event: string,
-  payload?: T
+  payload?: T,
 ): Promise<void> {
   const eventTarget: EventTarget =
-    typeof target === 'string' ? { kind: 'AnyLabel', label: target } : target
-  await invoke('plugin:event|emit_to', {
+    typeof target === "string" ? { kind: "AnyLabel", label: target } : target;
+  await invoke("plugin:event|emit_to", {
     target: eventTarget,
     event,
-    payload
-  })
+    payload,
+  });
 }
 
 export type {
@@ -225,7 +225,7 @@ export type {
   EventCallback,
   UnlistenFn,
   EventName,
-  Options
-}
+  Options,
+};
 
-export { listen, once, emit, emitTo, TauriEvent }
+export { listen, once, emit, emitTo, TauriEvent };

@@ -73,7 +73,7 @@
         }
         const button = document.createElement('button')
         button.innerHTML = `Run ${name}`
-        button.addEventListener('click', function () {
+        button.addEventListener('click', () => {
           runCommand(name, args, false)
           runCommand(name, Object.create(null), true)
         })

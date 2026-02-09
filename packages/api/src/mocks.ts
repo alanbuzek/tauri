@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-import type { invoke, InvokeArgs, InvokeOptions } from './core'
+import type { invoke, InvokeArgs, InvokeOptions } from "./core";
 
 function mockInternals() {
-  window.__TAURI_INTERNALS__ = window.__TAURI_INTERNALS__ ?? {}
+  window.__TAURI_INTERNALS__ = window.__TAURI_INTERNALS__ ?? {};
 }
 
 /**
@@ -62,40 +62,38 @@ function mockInternals() {
  * @since 1.0.0
  */
 export function mockIPC(
-  cb: (cmd: string, payload?: InvokeArgs) => unknown
+  cb: (cmd: string, payload?: InvokeArgs) => unknown,
 ): void {
-  mockInternals()
+  mockInternals();
 
-  const callbacks = new Map()
+  const callbacks = new Map();
 
   function registerCallback<T = unknown>(
     callback?: (response: T) => void,
-    once = false
+    once = false,
   ) {
-    const identifier = window.crypto.getRandomValues(new Uint32Array(1))[0]
+    const identifier = window.crypto.getRandomValues(new Uint32Array(1))[0];
     callbacks.set(identifier, (data: T) => {
       if (once) {
-        unregisterCallback(identifier)
+        unregisterCallback(identifier);
       }
-      return callback && callback(data)
-    })
-    return identifier
+      return callback && callback(data);
+    });
+    return identifier;
   }
 
   function unregisterCallback(id: number) {
-    callbacks.delete(id)
+    callbacks.delete(id);
   }
 
-  window.__TAURI_INTERNALS__.transformCallback = registerCallback
+  window.__TAURI_INTERNALS__.transformCallback = registerCallback;
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  window.__TAURI_INTERNALS__.invoke = async function (
+  window.__TAURI_INTERNALS__.invoke = (async (
     cmd: string,
     args?: InvokeArgs,
-    _options?: InvokeOptions
-  ): Promise<unknown> {
-    return cb(cmd, args)
-  } as typeof invoke
+    _options?: InvokeOptions,
+  ): Promise<unknown> => cb(cmd, args)) as typeof invoke;
 }
 
 /**
@@ -141,11 +139,11 @@ export function mockWindows(
   current: string,
   ..._additionalWindows: string[]
 ): void {
-  mockInternals()
+  mockInternals();
   window.__TAURI_INTERNALS__.metadata = {
     currentWindow: { label: current },
-    currentWebview: { windowLabel: current, label: current }
-  }
+    currentWebview: { windowLabel: current, label: current },
+  };
 }
 
 /**
@@ -167,16 +165,16 @@ export function mockWindows(
  * @since 1.6.0
  */
 export function mockConvertFileSrc(osName: string): void {
-  mockInternals()
-  window.__TAURI_INTERNALS__.convertFileSrc = function (
+  mockInternals();
+  window.__TAURI_INTERNALS__.convertFileSrc = (
     filePath,
-    protocol = 'asset'
-  ) {
-    const path = encodeURIComponent(filePath)
-    return osName === 'windows'
+    protocol = "asset",
+  ) => {
+    const path = encodeURIComponent(filePath);
+    return osName === "windows"
       ? `http://${protocol}.localhost/${path}`
-      : `${protocol}://localhost/${path}`
-  }
+      : `${protocol}://localhost/${path}`;
+  };
 }
 
 /**
@@ -206,17 +204,17 @@ export function mockConvertFileSrc(osName: string): void {
  * @since 1.0.0
  */
 export function clearMocks(): void {
-  if (typeof window.__TAURI_INTERNALS__ !== 'object') {
-    return
+  if (typeof window.__TAURI_INTERNALS__ !== "object") {
+    return;
   }
 
   if (window.__TAURI_INTERNALS__?.convertFileSrc)
     // @ts-expect-error "The operand of a 'delete' operator must be optional' does not matter in this case
-    delete window.__TAURI_INTERNALS__.convertFileSrc
+    delete window.__TAURI_INTERNALS__.convertFileSrc;
   if (window.__TAURI_INTERNALS__?.invoke)
     // @ts-expect-error "The operand of a 'delete' operator must be optional' does not matter in this case
-    delete window.__TAURI_INTERNALS__.invoke
+    delete window.__TAURI_INTERNALS__.invoke;
   if (window.__TAURI_INTERNALS__?.metadata)
     // @ts-expect-error "The operand of a 'delete' operator must be optional' does not matter in this case
-    delete window.__TAURI_INTERNALS__.metadata
+    delete window.__TAURI_INTERNALS__.metadata;
 }

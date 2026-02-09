@@ -22,9 +22,9 @@ import {
   PhysicalPosition,
   PhysicalSize,
   Position,
-  Size
-} from './dpi'
-import type { Event, EventName, EventCallback, UnlistenFn } from './event'
+  Size,
+} from "./dpi";
+import type { Event, EventName, EventCallback, UnlistenFn } from "./event";
 import {
   TauriEvent,
   // imported for documentation purposes
@@ -32,12 +32,12 @@ import {
   emit,
   emitTo,
   listen,
-  once
-} from './event'
-import { invoke } from './core'
-import { WebviewWindow } from './webviewWindow'
-import type { DragDropEvent } from './webview'
-import { Image, transformImage } from './image'
+  once,
+} from "./event";
+import { invoke } from "./core";
+import type { WebviewWindow } from "./webviewWindow";
+import type { DragDropEvent } from "./webview";
+import { type Image, transformImage } from "./image";
 
 /**
  * Allows you to retrieve information about a given monitor.
@@ -46,32 +46,32 @@ import { Image, transformImage } from './image'
  */
 export interface Monitor {
   /** Human-readable name of the monitor */
-  name: string | null
+  name: string | null;
   /** The monitor's resolution. */
-  size: PhysicalSize
+  size: PhysicalSize;
   /** the Top-left corner position of the monitor relative to the larger full screen area. */
-  position: PhysicalPosition
+  position: PhysicalPosition;
   /** The monitor's work area. */
   workArea: {
-    position: PhysicalPosition
-    size: PhysicalSize
-  }
+    position: PhysicalPosition;
+    size: PhysicalSize;
+  };
   /** The scale factor that can be used to map physical pixels to logical pixels. */
-  scaleFactor: number
+  scaleFactor: number;
 }
 
-type Theme = 'light' | 'dark'
-type TitleBarStyle = 'visible' | 'transparent' | 'overlay'
+type Theme = "light" | "dark";
+type TitleBarStyle = "visible" | "transparent" | "overlay";
 
 type ResizeDirection =
-  | 'East'
-  | 'North'
-  | 'NorthEast'
-  | 'NorthWest'
-  | 'South'
-  | 'SouthEast'
-  | 'SouthWest'
-  | 'West'
+  | "East"
+  | "North"
+  | "NorthEast"
+  | "NorthWest"
+  | "South"
+  | "SouthEast"
+  | "SouthWest"
+  | "West";
 
 /**
  * The payload for the `scaleChange` event.
@@ -80,9 +80,9 @@ type ResizeDirection =
  */
 interface ScaleFactorChanged {
   /** The new window scale factor. */
-  scaleFactor: number
+  scaleFactor: number;
   /** The new window size */
-  size: PhysicalSize
+  size: PhysicalSize;
 }
 
 /**
@@ -102,110 +102,110 @@ enum UserAttentionType {
    * - **macOS:** Bounces the dock icon once.
    * - **Windows:** Flashes the taskbar button until the application is in focus.
    */
-  Informational
+  Informational = 2,
 }
 
 class CloseRequestedEvent {
   /** Event name */
-  event: EventName
+  event: EventName;
   /** Event identifier used to unlisten */
-  id: number
-  private _preventDefault = false
+  id: number;
+  private _preventDefault = false;
 
   constructor(event: Event<unknown>) {
-    this.event = event.event
-    this.id = event.id
+    this.event = event.event;
+    this.id = event.id;
   }
 
   preventDefault(): void {
-    this._preventDefault = true
+    this._preventDefault = true;
   }
 
   isPreventDefault(): boolean {
-    return this._preventDefault
+    return this._preventDefault;
   }
 }
 
 export type CursorIcon =
-  | 'default'
-  | 'crosshair'
-  | 'hand'
-  | 'arrow'
-  | 'move'
-  | 'text'
-  | 'wait'
-  | 'help'
-  | 'progress'
+  | "default"
+  | "crosshair"
+  | "hand"
+  | "arrow"
+  | "move"
+  | "text"
+  | "wait"
+  | "help"
+  | "progress"
   // something cannot be done
-  | 'notAllowed'
-  | 'contextMenu'
-  | 'cell'
-  | 'verticalText'
-  | 'alias'
-  | 'copy'
-  | 'noDrop'
+  | "notAllowed"
+  | "contextMenu"
+  | "cell"
+  | "verticalText"
+  | "alias"
+  | "copy"
+  | "noDrop"
   // something can be grabbed
-  | 'grab'
+  | "grab"
   /// something is grabbed
-  | 'grabbing'
-  | 'allScroll'
-  | 'zoomIn'
-  | 'zoomOut'
+  | "grabbing"
+  | "allScroll"
+  | "zoomIn"
+  | "zoomOut"
   // edge is to be moved
-  | 'eResize'
-  | 'nResize'
-  | 'neResize'
-  | 'nwResize'
-  | 'sResize'
-  | 'seResize'
-  | 'swResize'
-  | 'wResize'
-  | 'ewResize'
-  | 'nsResize'
-  | 'neswResize'
-  | 'nwseResize'
-  | 'colResize'
-  | 'rowResize'
+  | "eResize"
+  | "nResize"
+  | "neResize"
+  | "nwResize"
+  | "sResize"
+  | "seResize"
+  | "swResize"
+  | "wResize"
+  | "ewResize"
+  | "nsResize"
+  | "neswResize"
+  | "nwseResize"
+  | "colResize"
+  | "rowResize";
 
 export enum ProgressBarStatus {
   /**
    * Hide progress bar.
    */
-  None = 'none',
+  None = "none",
   /**
    * Normal state.
    */
-  Normal = 'normal',
+  Normal = "normal",
   /**
    * Indeterminate state. **Treated as Normal on Linux and macOS**
    */
-  Indeterminate = 'indeterminate',
+  Indeterminate = "indeterminate",
   /**
    * Paused state. **Treated as Normal on Linux**
    */
-  Paused = 'paused',
+  Paused = "paused",
   /**
    * Error state. **Treated as Normal on linux**
    */
-  Error = 'error'
+  Error = "error",
 }
 
 export interface WindowSizeConstraints {
-  minWidth?: number
-  minHeight?: number
-  maxWidth?: number
-  maxHeight?: number
+  minWidth?: number;
+  minHeight?: number;
+  maxWidth?: number;
+  maxHeight?: number;
 }
 
 export interface ProgressBarState {
   /**
    * The progress bar status.
    */
-  status?: ProgressBarStatus
+  status?: ProgressBarStatus;
   /**
    * The progress bar progress. This can be a value ranging from `0` to `100`
    */
-  progress?: number
+  progress?: number;
 }
 
 /**
@@ -216,8 +216,8 @@ export interface ProgressBarState {
 function getCurrentWindow(): Window {
   return new Window(window.__TAURI_INTERNALS__.metadata.currentWindow.label, {
     // @ts-expect-error `skip` is not defined in the public API but it is handled by the constructor
-    skip: true
-  })
+    skip: true,
+  });
 }
 
 /**
@@ -226,22 +226,22 @@ function getCurrentWindow(): Window {
  * @since 1.0.0
  */
 async function getAllWindows(): Promise<Window[]> {
-  return invoke<string[]>('plugin:window|get_all_windows').then((windows) =>
+  return invoke<string[]>("plugin:window|get_all_windows").then((windows) =>
     windows.map(
       (w) =>
         new Window(w, {
           // @ts-expect-error `skip` is not defined in the public API but it is handled by the constructor
-          skip: true
-        })
-    )
-  )
+          skip: true,
+        }),
+    ),
+  );
 }
 
 /** @ignore */
 // events that are emitted right here instead of by the created window
-const localTauriEvents = ['tauri://created', 'tauri://error']
+const localTauriEvents = ["tauri://created", "tauri://error"];
 /** @ignore */
-export type WindowLabel = string
+export type WindowLabel = string;
 
 /**
  * Create new window or get a handle to an existing one.
@@ -273,10 +273,10 @@ export type WindowLabel = string
  */
 class Window {
   /** The window label. It is a unique identifier for the window, can be used to reference it later. */
-  label: WindowLabel
+  label: WindowLabel;
   /** Local event listeners. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  listeners: Record<string, Array<EventCallback<any>>>
+  listeners: Record<string, Array<EventCallback<any>>>;
 
   /**
    * Creates a new Window.
@@ -296,24 +296,24 @@ class Window {
    * @returns The {@link Window} instance to communicate with the window.
    */
   constructor(label: WindowLabel, options: WindowOptions = {}) {
-    this.label = label
+    this.label = label;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    this.listeners = Object.create(null)
+    this.listeners = Object.create(null);
 
     // @ts-expect-error `skip` is not a public API so it is not defined in WindowOptions
     if (!options?.skip) {
-      invoke('plugin:window|create', {
+      invoke("plugin:window|create", {
         options: {
           ...options,
           parent:
-            typeof options.parent === 'string'
+            typeof options.parent === "string"
               ? options.parent
               : options.parent?.label,
-          label
-        }
+          label,
+        },
       })
-        .then(async () => this.emit('tauri://created'))
-        .catch(async (e: string) => this.emit('tauri://error', e))
+        .then(async () => this.emit("tauri://created"))
+        .catch(async (e: string) => this.emit("tauri://error", e));
     }
   }
 
@@ -329,21 +329,21 @@ class Window {
    * @returns The Window instance to communicate with the window or null if the window doesn't exist.
    */
   static async getByLabel(label: string): Promise<Window | null> {
-    return (await getAllWindows()).find((w) => w.label === label) ?? null
+    return (await getAllWindows()).find((w) => w.label === label) ?? null;
   }
 
   /**
    * Get an instance of `Window` for the current window.
    */
   static getCurrent(): Window {
-    return getCurrentWindow()
+    return getCurrentWindow();
   }
 
   /**
    * Gets a list of instances of `Window` for all available windows.
    */
   static async getAll(): Promise<Window[]> {
-    return getAllWindows()
+    return getAllWindows();
   }
 
   /**
@@ -359,10 +359,10 @@ class Window {
   static async getFocusedWindow(): Promise<Window | null> {
     for (const w of await getAllWindows()) {
       if (await w.isFocused()) {
-        return w
+        return w;
       }
     }
-    return null
+    return null;
   }
 
   /**
@@ -386,18 +386,18 @@ class Window {
    */
   async listen<T>(
     event: EventName,
-    handler: EventCallback<T>
+    handler: EventCallback<T>,
   ): Promise<UnlistenFn> {
     if (this._handleTauriEvent(event, handler)) {
       return () => {
         // eslint-disable-next-line security/detect-object-injection
-        const listeners = this.listeners[event]
-        listeners.splice(listeners.indexOf(handler), 1)
-      }
+        const listeners = this.listeners[event];
+        listeners.splice(listeners.indexOf(handler), 1);
+      };
     }
     return listen(event, handler, {
-      target: { kind: 'Window', label: this.label }
-    })
+      target: { kind: "Window", label: this.label },
+    });
   }
 
   /**
@@ -421,18 +421,18 @@ class Window {
    */
   async once<T>(
     event: EventName,
-    handler: EventCallback<T>
+    handler: EventCallback<T>,
   ): Promise<UnlistenFn> {
     if (this._handleTauriEvent(event, handler)) {
       return () => {
         // eslint-disable-next-line security/detect-object-injection
-        const listeners = this.listeners[event]
-        listeners.splice(listeners.indexOf(handler), 1)
-      }
+        const listeners = this.listeners[event];
+        listeners.splice(listeners.indexOf(handler), 1);
+      };
     }
     return once(event, handler, {
-      target: { kind: 'Window', label: this.label }
-    })
+      target: { kind: "Window", label: this.label },
+    });
   }
 
   /**
@@ -453,12 +453,12 @@ class Window {
         handler({
           event,
           id: -1,
-          payload
-        })
+          payload,
+        });
       }
-      return
+      return;
     }
-    return emit<T>(event, payload)
+    return emit<T>(event, payload);
   }
 
   /**
@@ -476,7 +476,7 @@ class Window {
   async emitTo<T>(
     target: string | EventTarget,
     event: string,
-    payload?: T
+    payload?: T,
   ): Promise<void> {
     if (localTauriEvents.includes(event)) {
       // eslint-disable-next-line security/detect-object-injection
@@ -484,12 +484,12 @@ class Window {
         handler({
           event,
           id: -1,
-          payload
-        })
+          payload,
+        });
       }
-      return
+      return;
     }
-    return emitTo<T>(target, event, payload)
+    return emitTo<T>(target, event, payload);
   }
 
   /** @ignore */
@@ -497,14 +497,14 @@ class Window {
     if (localTauriEvents.includes(event)) {
       if (!(event in this.listeners)) {
         // eslint-disable-next-line
-        this.listeners[event] = [handler]
+        this.listeners[event] = [handler];
       } else {
         // eslint-disable-next-line
-        this.listeners[event].push(handler)
+        this.listeners[event].push(handler);
       }
-      return true
+      return true;
     }
-    return false
+    return false;
   }
 
   // Getters
@@ -519,9 +519,9 @@ class Window {
    * @returns The window's monitor scale factor.
    */
   async scaleFactor(): Promise<number> {
-    return invoke('plugin:window|scale_factor', {
-      label: this.label
-    })
+    return invoke("plugin:window|scale_factor", {
+      label: this.label,
+    });
   }
 
   /**
@@ -535,9 +535,9 @@ class Window {
    * @returns The window's inner position.
    */
   async innerPosition(): Promise<PhysicalPosition> {
-    return invoke<{ x: number; y: number }>('plugin:window|inner_position', {
-      label: this.label
-    }).then((p) => new PhysicalPosition(p))
+    return invoke<{ x: number; y: number }>("plugin:window|inner_position", {
+      label: this.label,
+    }).then((p) => new PhysicalPosition(p));
   }
 
   /**
@@ -551,9 +551,9 @@ class Window {
    * @returns The window's outer position.
    */
   async outerPosition(): Promise<PhysicalPosition> {
-    return invoke<{ x: number; y: number }>('plugin:window|outer_position', {
-      label: this.label
-    }).then((p) => new PhysicalPosition(p))
+    return invoke<{ x: number; y: number }>("plugin:window|outer_position", {
+      label: this.label,
+    }).then((p) => new PhysicalPosition(p));
   }
 
   /**
@@ -569,11 +569,11 @@ class Window {
    */
   async innerSize(): Promise<PhysicalSize> {
     return invoke<{ width: number; height: number }>(
-      'plugin:window|inner_size',
+      "plugin:window|inner_size",
       {
-        label: this.label
-      }
-    ).then((s) => new PhysicalSize(s))
+        label: this.label,
+      },
+    ).then((s) => new PhysicalSize(s));
   }
 
   /**
@@ -589,11 +589,11 @@ class Window {
    */
   async outerSize(): Promise<PhysicalSize> {
     return invoke<{ width: number; height: number }>(
-      'plugin:window|outer_size',
+      "plugin:window|outer_size",
       {
-        label: this.label
-      }
-    ).then((s) => new PhysicalSize(s))
+        label: this.label,
+      },
+    ).then((s) => new PhysicalSize(s));
   }
 
   /**
@@ -607,9 +607,9 @@ class Window {
    * @returns Whether the window is in fullscreen mode or not.
    */
   async isFullscreen(): Promise<boolean> {
-    return invoke('plugin:window|is_fullscreen', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_fullscreen", {
+      label: this.label,
+    });
   }
 
   /**
@@ -621,9 +621,9 @@ class Window {
    * ```
    */
   async isMinimized(): Promise<boolean> {
-    return invoke('plugin:window|is_minimized', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_minimized", {
+      label: this.label,
+    });
   }
 
   /**
@@ -637,9 +637,9 @@ class Window {
    * @returns Whether the window is maximized or not.
    */
   async isMaximized(): Promise<boolean> {
-    return invoke('plugin:window|is_maximized', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_maximized", {
+      label: this.label,
+    });
   }
 
   /**
@@ -653,9 +653,9 @@ class Window {
    * @returns Whether the window is focused or not.
    */
   async isFocused(): Promise<boolean> {
-    return invoke('plugin:window|is_focused', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_focused", {
+      label: this.label,
+    });
   }
 
   /**
@@ -669,9 +669,9 @@ class Window {
    * @returns Whether the window is decorated or not.
    */
   async isDecorated(): Promise<boolean> {
-    return invoke('plugin:window|is_decorated', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_decorated", {
+      label: this.label,
+    });
   }
 
   /**
@@ -685,9 +685,9 @@ class Window {
    * @returns Whether the window is resizable or not.
    */
   async isResizable(): Promise<boolean> {
-    return invoke('plugin:window|is_resizable', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_resizable", {
+      label: this.label,
+    });
   }
 
   /**
@@ -706,9 +706,9 @@ class Window {
    * @returns Whether the window's native maximize button is enabled or not.
    */
   async isMaximizable(): Promise<boolean> {
-    return invoke('plugin:window|is_maximizable', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_maximizable", {
+      label: this.label,
+    });
   }
 
   /**
@@ -727,9 +727,9 @@ class Window {
    * @returns Whether the window's native minimize button is enabled or not.
    */
   async isMinimizable(): Promise<boolean> {
-    return invoke('plugin:window|is_minimizable', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_minimizable", {
+      label: this.label,
+    });
   }
 
   /**
@@ -748,9 +748,9 @@ class Window {
    * @returns Whether the window's native close button is enabled or not.
    */
   async isClosable(): Promise<boolean> {
-    return invoke('plugin:window|is_closable', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_closable", {
+      label: this.label,
+    });
   }
 
   /**
@@ -764,9 +764,9 @@ class Window {
    * @returns Whether the window is visible or not.
    */
   async isVisible(): Promise<boolean> {
-    return invoke('plugin:window|is_visible', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_visible", {
+      label: this.label,
+    });
   }
 
   /**
@@ -778,9 +778,9 @@ class Window {
    * ```
    */
   async title(): Promise<string> {
-    return invoke('plugin:window|title', {
-      label: this.label
-    })
+    return invoke("plugin:window|title", {
+      label: this.label,
+    });
   }
 
   /**
@@ -799,9 +799,9 @@ class Window {
    * @returns The window theme.
    */
   async theme(): Promise<Theme | null> {
-    return invoke('plugin:window|theme', {
-      label: this.label
-    })
+    return invoke("plugin:window|theme", {
+      label: this.label,
+    });
   }
 
   /**
@@ -815,9 +815,9 @@ class Window {
    * @returns Whether the window is visible or not.
    */
   async isAlwaysOnTop(): Promise<boolean> {
-    return invoke('plugin:window|is_always_on_top', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_always_on_top", {
+      label: this.label,
+    });
   }
 
   // Setters
@@ -833,9 +833,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async center(): Promise<void> {
-    return invoke('plugin:window|center', {
-      label: this.label
-    })
+    return invoke("plugin:window|center", {
+      label: this.label,
+    });
   }
 
   /**
@@ -859,21 +859,21 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async requestUserAttention(
-    requestType: UserAttentionType | null
+    requestType: UserAttentionType | null,
   ): Promise<void> {
-    let requestType_ = null
+    let requestType_ = null;
     if (requestType) {
       if (requestType === UserAttentionType.Critical) {
-        requestType_ = { type: 'Critical' }
+        requestType_ = { type: "Critical" };
       } else {
-        requestType_ = { type: 'Informational' }
+        requestType_ = { type: "Informational" };
       }
     }
 
-    return invoke('plugin:window|request_user_attention', {
+    return invoke("plugin:window|request_user_attention", {
       label: this.label,
-      value: requestType_
-    })
+      value: requestType_,
+    });
   }
 
   /**
@@ -887,10 +887,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setResizable(resizable: boolean): Promise<void> {
-    return invoke('plugin:window|set_resizable', {
+    return invoke("plugin:window|set_resizable", {
       label: this.label,
-      value: resizable
-    })
+      value: resizable,
+    });
   }
 
   /**
@@ -906,10 +906,10 @@ class Window {
    * @since 2.0.0
    */
   async setEnabled(enabled: boolean): Promise<void> {
-    return invoke('plugin:window|set_enabled', {
+    return invoke("plugin:window|set_enabled", {
       label: this.label,
-      value: enabled
-    })
+      value: enabled,
+    });
   }
 
   /**
@@ -925,9 +925,9 @@ class Window {
    * @since 2.0.0
    */
   async isEnabled(): Promise<boolean> {
-    return invoke('plugin:window|is_enabled', {
-      label: this.label
-    })
+    return invoke("plugin:window|is_enabled", {
+      label: this.label,
+    });
   }
 
   /**
@@ -948,10 +948,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setMaximizable(maximizable: boolean): Promise<void> {
-    return invoke('plugin:window|set_maximizable', {
+    return invoke("plugin:window|set_maximizable", {
       label: this.label,
-      value: maximizable
-    })
+      value: maximizable,
+    });
   }
 
   /**
@@ -970,10 +970,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setMinimizable(minimizable: boolean): Promise<void> {
-    return invoke('plugin:window|set_minimizable', {
+    return invoke("plugin:window|set_minimizable", {
       label: this.label,
-      value: minimizable
-    })
+      value: minimizable,
+    });
   }
 
   /**
@@ -993,10 +993,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setClosable(closable: boolean): Promise<void> {
-    return invoke('plugin:window|set_closable', {
+    return invoke("plugin:window|set_closable", {
       label: this.label,
-      value: closable
-    })
+      value: closable,
+    });
   }
 
   /**
@@ -1011,10 +1011,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setTitle(title: string): Promise<void> {
-    return invoke('plugin:window|set_title', {
+    return invoke("plugin:window|set_title", {
       label: this.label,
-      value: title
-    })
+      value: title,
+    });
   }
 
   /**
@@ -1028,9 +1028,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async maximize(): Promise<void> {
-    return invoke('plugin:window|maximize', {
-      label: this.label
-    })
+    return invoke("plugin:window|maximize", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1044,9 +1044,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async unmaximize(): Promise<void> {
-    return invoke('plugin:window|unmaximize', {
-      label: this.label
-    })
+    return invoke("plugin:window|unmaximize", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1060,9 +1060,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async toggleMaximize(): Promise<void> {
-    return invoke('plugin:window|toggle_maximize', {
-      label: this.label
-    })
+    return invoke("plugin:window|toggle_maximize", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1076,9 +1076,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async minimize(): Promise<void> {
-    return invoke('plugin:window|minimize', {
-      label: this.label
-    })
+    return invoke("plugin:window|minimize", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1092,9 +1092,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async unminimize(): Promise<void> {
-    return invoke('plugin:window|unminimize', {
-      label: this.label
-    })
+    return invoke("plugin:window|unminimize", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1108,9 +1108,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async show(): Promise<void> {
-    return invoke('plugin:window|show', {
-      label: this.label
-    })
+    return invoke("plugin:window|show", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1124,9 +1124,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async hide(): Promise<void> {
-    return invoke('plugin:window|hide', {
-      label: this.label
-    })
+    return invoke("plugin:window|hide", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1142,9 +1142,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async close(): Promise<void> {
-    return invoke('plugin:window|close', {
-      label: this.label
-    })
+    return invoke("plugin:window|close", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1158,9 +1158,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async destroy(): Promise<void> {
-    return invoke('plugin:window|destroy', {
-      label: this.label
-    })
+    return invoke("plugin:window|destroy", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1175,10 +1175,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setDecorations(decorations: boolean): Promise<void> {
-    return invoke('plugin:window|set_decorations', {
+    return invoke("plugin:window|set_decorations", {
       label: this.label,
-      value: decorations
-    })
+      value: decorations,
+    });
   }
 
   /**
@@ -1201,30 +1201,30 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setShadow(enable: boolean): Promise<void> {
-    return invoke('plugin:window|set_shadow', {
+    return invoke("plugin:window|set_shadow", {
       label: this.label,
-      value: enable
-    })
+      value: enable,
+    });
   }
 
   /**
    * Set window effects.
    */
   async setEffects(effects: Effects): Promise<void> {
-    return invoke('plugin:window|set_effects', {
+    return invoke("plugin:window|set_effects", {
       label: this.label,
-      value: effects
-    })
+      value: effects,
+    });
   }
 
   /**
    * Clear any applied effects if possible.
    */
   async clearEffects(): Promise<void> {
-    return invoke('plugin:window|set_effects', {
+    return invoke("plugin:window|set_effects", {
       label: this.label,
-      value: null
-    })
+      value: null,
+    });
   }
 
   /**
@@ -1239,10 +1239,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setAlwaysOnTop(alwaysOnTop: boolean): Promise<void> {
-    return invoke('plugin:window|set_always_on_top', {
+    return invoke("plugin:window|set_always_on_top", {
       label: this.label,
-      value: alwaysOnTop
-    })
+      value: alwaysOnTop,
+    });
   }
 
   /**
@@ -1257,10 +1257,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setAlwaysOnBottom(alwaysOnBottom: boolean): Promise<void> {
-    return invoke('plugin:window|set_always_on_bottom', {
+    return invoke("plugin:window|set_always_on_bottom", {
       label: this.label,
-      value: alwaysOnBottom
-    })
+      value: alwaysOnBottom,
+    });
   }
 
   /**
@@ -1274,10 +1274,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setContentProtected(protected_: boolean): Promise<void> {
-    return invoke('plugin:window|set_content_protected', {
+    return invoke("plugin:window|set_content_protected", {
       label: this.label,
-      value: protected_
-    })
+      value: protected_,
+    });
   }
 
   /**
@@ -1292,10 +1292,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setSize(size: LogicalSize | PhysicalSize | Size): Promise<void> {
-    return invoke('plugin:window|set_size', {
+    return invoke("plugin:window|set_size", {
       label: this.label,
-      value: size instanceof Size ? size : new Size(size)
-    })
+      value: size instanceof Size ? size : new Size(size),
+    });
   }
 
   /**
@@ -1310,12 +1310,12 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setMinSize(
-    size: LogicalSize | PhysicalSize | Size | null | undefined
+    size: LogicalSize | PhysicalSize | Size | null | undefined,
   ): Promise<void> {
-    return invoke('plugin:window|set_min_size', {
+    return invoke("plugin:window|set_min_size", {
       label: this.label,
-      value: size instanceof Size ? size : size ? new Size(size) : null
-    })
+      value: size instanceof Size ? size : size ? new Size(size) : null,
+    });
   }
 
   /**
@@ -1330,12 +1330,12 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setMaxSize(
-    size: LogicalSize | PhysicalSize | Size | null | undefined
+    size: LogicalSize | PhysicalSize | Size | null | undefined,
   ): Promise<void> {
-    return invoke('plugin:window|set_max_size', {
+    return invoke("plugin:window|set_max_size", {
       label: this.label,
-      value: size instanceof Size ? size : size ? new Size(size) : null
-    })
+      value: size instanceof Size ? size : size ? new Size(size) : null,
+    });
   }
 
   /**
@@ -1350,21 +1350,21 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setSizeConstraints(
-    constraints: WindowSizeConstraints | null | undefined
+    constraints: WindowSizeConstraints | null | undefined,
   ): Promise<void> {
     function logical(pixel?: number): { Logical: number } | null {
-      return pixel ? { Logical: pixel } : null
+      return pixel ? { Logical: pixel } : null;
     }
 
-    return invoke('plugin:window|set_size_constraints', {
+    return invoke("plugin:window|set_size_constraints", {
       label: this.label,
       value: {
         minWidth: logical(constraints?.minWidth),
         minHeight: logical(constraints?.minHeight),
         maxWidth: logical(constraints?.maxWidth),
-        maxHeight: logical(constraints?.maxHeight)
-      }
-    })
+        maxHeight: logical(constraints?.maxHeight),
+      },
+    });
   }
 
   /**
@@ -1379,12 +1379,12 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setPosition(
-    position: LogicalPosition | PhysicalPosition | Position
+    position: LogicalPosition | PhysicalPosition | Position,
   ): Promise<void> {
-    return invoke('plugin:window|set_position', {
+    return invoke("plugin:window|set_position", {
       label: this.label,
-      value: position instanceof Position ? position : new Position(position)
-    })
+      value: position instanceof Position ? position : new Position(position),
+    });
   }
 
   /**
@@ -1399,10 +1399,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setFullscreen(fullscreen: boolean): Promise<void> {
-    return invoke('plugin:window|set_fullscreen', {
+    return invoke("plugin:window|set_fullscreen", {
       label: this.label,
-      value: fullscreen
-    })
+      value: fullscreen,
+    });
   }
 
   /**
@@ -1416,9 +1416,9 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setFocus(): Promise<void> {
-    return invoke('plugin:window|set_focus', {
-      label: this.label
-    })
+    return invoke("plugin:window|set_focus", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1440,12 +1440,12 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setIcon(
-    icon: string | Image | Uint8Array | ArrayBuffer | number[]
+    icon: string | Image | Uint8Array | ArrayBuffer | number[],
   ): Promise<void> {
-    return invoke('plugin:window|set_icon', {
+    return invoke("plugin:window|set_icon", {
       label: this.label,
-      value: transformImage(icon)
-    })
+      value: transformImage(icon),
+    });
   }
 
   /**
@@ -1464,10 +1464,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setSkipTaskbar(skip: boolean): Promise<void> {
-    return invoke('plugin:window|set_skip_taskbar', {
+    return invoke("plugin:window|set_skip_taskbar", {
       label: this.label,
-      value: skip
-    })
+      value: skip,
+    });
   }
 
   /**
@@ -1490,10 +1490,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setCursorGrab(grab: boolean): Promise<void> {
-    return invoke('plugin:window|set_cursor_grab', {
+    return invoke("plugin:window|set_cursor_grab", {
       label: this.label,
-      value: grab
-    })
+      value: grab,
+    });
   }
 
   /**
@@ -1514,10 +1514,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setCursorVisible(visible: boolean): Promise<void> {
-    return invoke('plugin:window|set_cursor_visible', {
+    return invoke("plugin:window|set_cursor_visible", {
       label: this.label,
-      value: visible
-    })
+      value: visible,
+    });
   }
 
   /**
@@ -1532,10 +1532,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setCursorIcon(icon: CursorIcon): Promise<void> {
-    return invoke('plugin:window|set_cursor_icon', {
+    return invoke("plugin:window|set_cursor_icon", {
       label: this.label,
-      value: icon
-    })
+      value: icon,
+    });
   }
 
   /**
@@ -1551,7 +1551,7 @@ class Window {
    * @since 2.1.0
    */
   async setBackgroundColor(color: Color): Promise<void> {
-    return invoke('plugin:window|set_background_color', { color })
+    return invoke("plugin:window|set_background_color", { color });
   }
 
   /**
@@ -1566,12 +1566,12 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setCursorPosition(
-    position: LogicalPosition | PhysicalPosition | Position
+    position: LogicalPosition | PhysicalPosition | Position,
   ): Promise<void> {
-    return invoke('plugin:window|set_cursor_position', {
+    return invoke("plugin:window|set_cursor_position", {
       label: this.label,
-      value: position instanceof Position ? position : new Position(position)
-    })
+      value: position instanceof Position ? position : new Position(position),
+    });
   }
 
   /**
@@ -1587,10 +1587,10 @@ class Window {
    * @returns A promise indicating the success or failure of the operation.
    */
   async setIgnoreCursorEvents(ignore: boolean): Promise<void> {
-    return invoke('plugin:window|set_ignore_cursor_events', {
+    return invoke("plugin:window|set_ignore_cursor_events", {
       label: this.label,
-      value: ignore
-    })
+      value: ignore,
+    });
   }
 
   /**
@@ -1604,9 +1604,9 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async startDragging(): Promise<void> {
-    return invoke('plugin:window|start_dragging', {
-      label: this.label
-    })
+    return invoke("plugin:window|start_dragging", {
+      label: this.label,
+    });
   }
 
   /**
@@ -1620,10 +1620,10 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async startResizeDragging(direction: ResizeDirection): Promise<void> {
-    return invoke('plugin:window|start_resize_dragging', {
+    return invoke("plugin:window|start_resize_dragging", {
       label: this.label,
-      value: direction
-    })
+      value: direction,
+    });
   }
 
   /**
@@ -1643,10 +1643,10 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async setBadgeCount(count?: number): Promise<void> {
-    return invoke('plugin:window|set_badge_count', {
+    return invoke("plugin:window|set_badge_count", {
       label: this.label,
-      value: count
-    })
+      value: count,
+    });
   }
 
   /**
@@ -1662,10 +1662,10 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async setBadgeLabel(label?: string): Promise<void> {
-    return invoke('plugin:window|set_badge_label', {
+    return invoke("plugin:window|set_badge_label", {
       label: this.label,
-      value: label
-    })
+      value: label,
+    });
   }
 
   /**
@@ -1691,12 +1691,12 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async setOverlayIcon(
-    icon?: string | Image | Uint8Array | ArrayBuffer | number[]
+    icon?: string | Image | Uint8Array | ArrayBuffer | number[],
   ): Promise<void> {
-    return invoke('plugin:window|set_overlay_icon', {
+    return invoke("plugin:window|set_overlay_icon", {
       label: this.label,
-      value: icon ? transformImage(icon) : undefined
-    })
+      value: icon ? transformImage(icon) : undefined,
+    });
   }
 
   /**
@@ -1719,10 +1719,10 @@ class Window {
    * @return A promise indicating the success or failure of the operation.
    */
   async setProgressBar(state: ProgressBarState): Promise<void> {
-    return invoke('plugin:window|set_progress_bar', {
+    return invoke("plugin:window|set_progress_bar", {
       label: this.label,
-      value: state
-    })
+      value: state,
+    });
   }
 
   /**
@@ -1735,10 +1735,10 @@ class Window {
    * @since 2.0.0
    */
   async setVisibleOnAllWorkspaces(visible: boolean): Promise<void> {
-    return invoke('plugin:window|set_visible_on_all_workspaces', {
+    return invoke("plugin:window|set_visible_on_all_workspaces", {
       label: this.label,
-      value: visible
-    })
+      value: visible,
+    });
   }
 
   /**
@@ -1747,10 +1747,10 @@ class Window {
    * @since 2.0.0
    */
   async setTitleBarStyle(style: TitleBarStyle): Promise<void> {
-    return invoke('plugin:window|set_title_bar_style', {
+    return invoke("plugin:window|set_title_bar_style", {
       label: this.label,
-      value: style
-    })
+      value: style,
+    });
   }
 
   /**
@@ -1764,10 +1764,10 @@ class Window {
    * @since 2.0.0
    */
   async setTheme(theme?: Theme | null): Promise<void> {
-    return invoke('plugin:window|set_theme', {
+    return invoke("plugin:window|set_theme", {
       label: this.label,
-      value: theme
-    })
+      value: theme,
+    });
   }
 
   // Listeners
@@ -1791,9 +1791,9 @@ class Window {
    */
   async onResized(handler: EventCallback<PhysicalSize>): Promise<UnlistenFn> {
     return this.listen<PhysicalSize>(TauriEvent.WINDOW_RESIZED, (e) => {
-      e.payload = new PhysicalSize(e.payload)
-      handler(e)
-    })
+      e.payload = new PhysicalSize(e.payload);
+      handler(e);
+    });
   }
 
   /**
@@ -1815,9 +1815,9 @@ class Window {
    */
   async onMoved(handler: EventCallback<PhysicalPosition>): Promise<UnlistenFn> {
     return this.listen<PhysicalPosition>(TauriEvent.WINDOW_MOVED, (e) => {
-      e.payload = new PhysicalPosition(e.payload)
-      handler(e)
-    })
+      e.payload = new PhysicalPosition(e.payload);
+      handler(e);
+    });
   }
 
   /**
@@ -1843,16 +1843,16 @@ class Window {
    * Note that removing the listener is required if your listener goes out of scope e.g. the component is unmounted.
    */
   async onCloseRequested(
-    handler: (event: CloseRequestedEvent) => void | Promise<void>
+    handler: (event: CloseRequestedEvent) => void | Promise<void>,
   ): Promise<UnlistenFn> {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     return this.listen(TauriEvent.WINDOW_CLOSE_REQUESTED, async (event) => {
-      const evt = new CloseRequestedEvent(event)
-      await handler(evt)
+      const evt = new CloseRequestedEvent(event);
+      await handler(evt);
       if (!evt.isPreventDefault()) {
-        await this.destroy()
+        await this.destroy();
       }
-    })
+    });
   }
 
   /**
@@ -1881,9 +1881,9 @@ class Window {
    * Note that removing the listener is required if your listener goes out of scope e.g. the component is unmounted.
    */
   async onDragDropEvent(
-    handler: EventCallback<DragDropEvent>
+    handler: EventCallback<DragDropEvent>,
   ): Promise<UnlistenFn> {
-    type DragPayload = { paths: string[]; position: PhysicalPosition }
+    type DragPayload = { paths: string[]; position: PhysicalPosition };
 
     const unlistenDrag = await this.listen<DragPayload>(
       TauriEvent.DRAG_ENTER,
@@ -1891,13 +1891,13 @@ class Window {
         handler({
           ...event,
           payload: {
-            type: 'enter',
+            type: "enter",
             paths: event.payload.paths,
-            position: new PhysicalPosition(event.payload.position)
-          }
-        })
-      }
-    )
+            position: new PhysicalPosition(event.payload.position),
+          },
+        });
+      },
+    );
 
     const unlistenDragOver = await this.listen<DragPayload>(
       TauriEvent.DRAG_OVER,
@@ -1905,12 +1905,12 @@ class Window {
         handler({
           ...event,
           payload: {
-            type: 'over',
-            position: new PhysicalPosition(event.payload.position)
-          }
-        })
-      }
-    )
+            type: "over",
+            position: new PhysicalPosition(event.payload.position),
+          },
+        });
+      },
+    );
 
     const unlistenDrop = await this.listen<DragPayload>(
       TauriEvent.DRAG_DROP,
@@ -1918,27 +1918,27 @@ class Window {
         handler({
           ...event,
           payload: {
-            type: 'drop',
+            type: "drop",
             paths: event.payload.paths,
-            position: new PhysicalPosition(event.payload.position)
-          }
-        })
-      }
-    )
+            position: new PhysicalPosition(event.payload.position),
+          },
+        });
+      },
+    );
 
     const unlistenCancel = await this.listen<null>(
       TauriEvent.DRAG_LEAVE,
       (event) => {
-        handler({ ...event, payload: { type: 'leave' } })
-      }
-    )
+        handler({ ...event, payload: { type: "leave" } });
+      },
+    );
 
     return () => {
-      unlistenDrag()
-      unlistenDrop()
-      unlistenDragOver()
-      unlistenCancel()
-    }
+      unlistenDrag();
+      unlistenDrop();
+      unlistenDragOver();
+      unlistenCancel();
+    };
   }
 
   /**
@@ -1962,19 +1962,19 @@ class Window {
     const unlistenFocus = await this.listen<PhysicalPosition>(
       TauriEvent.WINDOW_FOCUS,
       (event) => {
-        handler({ ...event, payload: true })
-      }
-    )
+        handler({ ...event, payload: true });
+      },
+    );
     const unlistenBlur = await this.listen<PhysicalPosition>(
       TauriEvent.WINDOW_BLUR,
       (event) => {
-        handler({ ...event, payload: false })
-      }
-    )
+        handler({ ...event, payload: false });
+      },
+    );
     return () => {
-      unlistenFocus()
-      unlistenBlur()
-    }
+      unlistenFocus();
+      unlistenBlur();
+    };
   }
 
   /**
@@ -1999,12 +1999,12 @@ class Window {
    * Note that removing the listener is required if your listener goes out of scope e.g. the component is unmounted.
    */
   async onScaleChanged(
-    handler: EventCallback<ScaleFactorChanged>
+    handler: EventCallback<ScaleFactorChanged>,
   ): Promise<UnlistenFn> {
     return this.listen<ScaleFactorChanged>(
       TauriEvent.WINDOW_SCALE_FACTOR_CHANGED,
-      handler
-    )
+      handler,
+    );
   }
 
   /**
@@ -2025,7 +2025,7 @@ class Window {
    * Note that removing the listener is required if your listener goes out of scope e.g. the component is unmounted.
    */
   async onThemeChanged(handler: EventCallback<Theme>): Promise<UnlistenFn> {
-    return this.listen<Theme>(TauriEvent.WINDOW_THEME_CHANGED, handler)
+    return this.listen<Theme>(TauriEvent.WINDOW_THEME_CHANGED, handler);
   }
 }
 
@@ -2040,7 +2040,7 @@ type Color =
   | [number, number, number]
   | [number, number, number, number]
   | { red: number; green: number; blue: number; alpha: number }
-  | string
+  | string;
 
 /**
  * Background throttling policy
@@ -2048,9 +2048,9 @@ type Color =
  * @since 2.0.0
  */
 enum BackgroundThrottlingPolicy {
-  Disabled = 'disabled',
-  Throttle = 'throttle',
-  Suspend = 'suspend'
+  Disabled = "disabled",
+  Throttle = "throttle",
+  Suspend = "suspend",
 }
 
 /**
@@ -2064,91 +2064,91 @@ enum Effect {
    *
    * @deprecated since macOS 10.14. You should instead choose an appropriate semantic material.
    */
-  AppearanceBased = 'appearanceBased',
+  AppearanceBased = "appearanceBased",
   /**
    *  **macOS 10.14-**
    *
    * @deprecated since macOS 10.14. Use a semantic material instead.
    */
-  Light = 'light',
+  Light = "light",
   /**
    *  **macOS 10.14-**
    *
    * @deprecated since macOS 10.14. Use a semantic material instead.
    */
-  Dark = 'dark',
+  Dark = "dark",
   /**
    *  **macOS 10.14-**
    *
    * @deprecated since macOS 10.14. Use a semantic material instead.
    */
-  MediumLight = 'mediumLight',
+  MediumLight = "mediumLight",
   /**
    *  **macOS 10.14-**
    *
    * @deprecated since macOS 10.14. Use a semantic material instead.
    */
-  UltraDark = 'ultraDark',
+  UltraDark = "ultraDark",
   /**
    *  **macOS 10.10+**
    */
-  Titlebar = 'titlebar',
+  Titlebar = "titlebar",
   /**
    *  **macOS 10.10+**
    */
-  Selection = 'selection',
+  Selection = "selection",
   /**
    *  **macOS 10.11+**
    */
-  Menu = 'menu',
+  Menu = "menu",
   /**
    *  **macOS 10.11+**
    */
-  Popover = 'popover',
+  Popover = "popover",
   /**
    *  **macOS 10.11+**
    */
-  Sidebar = 'sidebar',
+  Sidebar = "sidebar",
   /**
    *  **macOS 10.14+**
    */
-  HeaderView = 'headerView',
+  HeaderView = "headerView",
   /**
    *  **macOS 10.14+**
    */
-  Sheet = 'sheet',
+  Sheet = "sheet",
   /**
    *  **macOS 10.14+**
    */
-  WindowBackground = 'windowBackground',
+  WindowBackground = "windowBackground",
   /**
    *  **macOS 10.14+**
    */
-  HudWindow = 'hudWindow',
+  HudWindow = "hudWindow",
   /**
    *  **macOS 10.14+**
    */
-  FullScreenUI = 'fullScreenUI',
+  FullScreenUI = "fullScreenUI",
   /**
    *  **macOS 10.14+**
    */
-  Tooltip = 'tooltip',
+  Tooltip = "tooltip",
   /**
    *  **macOS 10.14+**
    */
-  ContentBackground = 'contentBackground',
+  ContentBackground = "contentBackground",
   /**
    *  **macOS 10.14+**
    */
-  UnderWindowBackground = 'underWindowBackground',
+  UnderWindowBackground = "underWindowBackground",
   /**
    *  **macOS 10.14+**
    */
-  UnderPageBackground = 'underPageBackground',
+  UnderPageBackground = "underPageBackground",
   /**
    *  **Windows 11 Only**
    */
-  Mica = 'mica',
+  Mica = "mica",
   /**
    * **Windows 7/10/11(22H1) Only**
    *
@@ -2156,7 +2156,7 @@ enum Effect {
    *
    * This effect has bad performance when resizing/dragging the window on Windows 11 build 22621.
    */
-  Blur = 'blur',
+  Blur = "blur",
   /**
    * **Windows 10/11**
    *
@@ -2164,19 +2164,19 @@ enum Effect {
    *
    * This effect has bad performance when resizing/dragging the window on Windows 10 v1903+ and Windows 11 build 22000.
    */
-  Acrylic = 'acrylic',
+  Acrylic = "acrylic",
   /**
    * Tabbed effect that matches the system dark perefence **Windows 11 Only**
    */
-  Tabbed = 'tabbed',
+  Tabbed = "tabbed",
   /**
    * Tabbed effect with dark mode but only if dark mode is enabled on the system **Windows 11 Only**
    */
-  TabbedDark = 'tabbedDark',
+  TabbedDark = "tabbedDark",
   /**
    * Tabbed effect with light mode **Windows 11 Only**
    */
-  TabbedLight = 'tabbedLight'
+  TabbedLight = "tabbedLight",
 }
 
 /**
@@ -2190,15 +2190,15 @@ enum EffectState {
   /**
    *  Make window effect state follow the window's active state **macOS only**
    */
-  FollowsWindowActiveState = 'followsWindowActiveState',
+  FollowsWindowActiveState = "followsWindowActiveState",
   /**
    *  Make window effect state always active **macOS only**
    */
-  Active = 'active',
+  Active = "active",
   /**
    *  Make window effect state always inactive **macOS only**
    */
-  Inactive = 'inactive'
+  Inactive = "inactive",
 }
 
 /** The window effects configuration object
@@ -2210,28 +2210,28 @@ interface Effects {
    *  List of Window effects to apply to the Window.
    * Conflicting effects will apply the first one and ignore the rest.
    */
-  effects: Effect[]
+  effects: Effect[];
   /**
    * Window effect state **macOS Only**
    */
-  state?: EffectState
+  state?: EffectState;
   /**
    * Window effect corner radius **macOS Only**
    */
-  radius?: number
+  radius?: number;
   /**
    *  Window effect color. Affects {@link Effect.Blur} and {@link Effect.Acrylic} only
    * on Windows 10 v1903+. Doesn't have any effect on Windows 7 or Windows 11.
    */
-  color?: Color
+  color?: Color;
 }
 
 /**
  * Minimum margin to work area
  */
 interface PreventOverflowMargin {
-  width: number
-  height: number
+  width: number;
+  height: number;
 }
 
 /**
@@ -2241,23 +2241,23 @@ interface PreventOverflowMargin {
  */
 interface WindowOptions {
   /** Show window in the center of the screen.. */
-  center?: boolean
+  center?: boolean;
   /** The initial vertical position. Only applies if `y` is also set. */
-  x?: number
+  x?: number;
   /** The initial horizontal position. Only applies if `x` is also set. */
-  y?: number
+  y?: number;
   /** The initial width. */
-  width?: number
+  width?: number;
   /** The initial height. */
-  height?: number
+  height?: number;
   /** The minimum width. Only applies if `minHeight` is also set. */
-  minWidth?: number
+  minWidth?: number;
   /** The minimum height. Only applies if `minWidth` is also set. */
-  minHeight?: number
+  minHeight?: number;
   /** The maximum width. Only applies if `maxHeight` is also set. */
-  maxWidth?: number
+  maxWidth?: number;
   /** The maximum height. Only applies if `maxWidth` is also set. */
-  maxHeight?: number
+  maxHeight?: number;
   /**
    * Prevent the window from overflowing the working area (e.g. monitor size - taskbar size)
    * on creation, which means the window size will be limited to `monitor size - taskbar size`
@@ -2272,35 +2272,35 @@ interface WindowOptions {
    *
    * - **iOS / Android:** Unsupported.
    */
-  preventOverflow?: boolean | PreventOverflowMargin
+  preventOverflow?: boolean | PreventOverflowMargin;
   /** Whether the window is resizable or not. */
-  resizable?: boolean
+  resizable?: boolean;
   /** Window title. */
-  title?: string
+  title?: string;
   /** Whether the window is in fullscreen mode or not. */
-  fullscreen?: boolean
+  fullscreen?: boolean;
   /** Whether the window will be initially focused or not. */
-  focus?: boolean
+  focus?: boolean;
   /**
    * Whether the window is transparent or not.
    * Note that on `macOS` this requires the `macos-private-api` feature flag, enabled under `tauri.conf.json > app > macOSPrivateApi`.
    * WARNING: Using private APIs on `macOS` prevents your application from being accepted to the `App Store`.
    */
-  transparent?: boolean
+  transparent?: boolean;
   /** Whether the window should be maximized upon creation or not. */
-  maximized?: boolean
+  maximized?: boolean;
   /** Whether the window should be immediately visible upon creation or not. */
-  visible?: boolean
+  visible?: boolean;
   /** Whether the window should have borders and bars or not. */
-  decorations?: boolean
+  decorations?: boolean;
   /** Whether the window should always be on top of other windows or not. */
-  alwaysOnTop?: boolean
+  alwaysOnTop?: boolean;
   /** Whether the window should always be below other windows. */
-  alwaysOnBottom?: boolean
+  alwaysOnBottom?: boolean;
   /** Prevents the window contents from being captured by other apps. */
-  contentProtected?: boolean
+  contentProtected?: boolean;
   /** Whether or not the window icon should be added to the taskbar. */
-  skipTaskbar?: boolean
+  skipTaskbar?: boolean;
   /**
    *  Whether or not the window has shadow.
    *
@@ -2314,40 +2314,40 @@ interface WindowOptions {
    *
    * @since 2.0.0
    */
-  shadow?: boolean
+  shadow?: boolean;
   /**
    * The initial window theme. Defaults to the system theme.
    *
    * Only implemented on Windows and macOS 10.14+.
    */
-  theme?: Theme
+  theme?: Theme;
   /**
    * The style of the macOS title bar.
    */
-  titleBarStyle?: TitleBarStyle
+  titleBarStyle?: TitleBarStyle;
   /**
    * If `true`, sets the window title to be hidden on macOS.
    */
-  hiddenTitle?: boolean
+  hiddenTitle?: boolean;
   /**
    * Defines the window [tabbing identifier](https://developer.apple.com/documentation/appkit/nswindow/1644704-tabbingidentifier) on macOS.
    *
    * Windows with the same tabbing identifier will be grouped together.
    * If the tabbing identifier is not set, automatic tabbing will be disabled.
    */
-  tabbingIdentifier?: string
+  tabbingIdentifier?: string;
   /**
    * Whether the window's native maximize button is enabled or not. Defaults to `true`.
    */
-  maximizable?: boolean
+  maximizable?: boolean;
   /**
    * Whether the window's native minimize button is enabled or not. Defaults to `true`.
    */
-  minimizable?: boolean
+  minimizable?: boolean;
   /**
    * Whether the window's native close button is enabled or not. Defaults to `true`.
    */
-  closable?: boolean
+  closable?: boolean;
   /**
    * Sets a parent to the window to be created. Can be either a {@linkcode Window} or a label of the window.
    *
@@ -2361,7 +2361,7 @@ interface WindowOptions {
    * - **Linux**: This makes the new window transient for parent, see <https://docs.gtk.org/gtk3/method.Window.set_transient_for.html>
    * - **macOS**: This adds the window as a child of parent, see <https://developer.apple.com/documentation/appkit/nswindow/1419152-addchildwindow?language=objc>
    */
-  parent?: Window | WebviewWindow | string
+  parent?: Window | WebviewWindow | string;
   /** Whether the window should be visible on all workspaces or virtual desktops.
    *
    * #### Platform-specific
@@ -2370,7 +2370,7 @@ interface WindowOptions {
    *
    * @since 2.0.0
    */
-  visibleOnAllWorkspaces?: boolean
+  visibleOnAllWorkspaces?: boolean;
   /**
    * Window effects.
    *
@@ -2381,7 +2381,7 @@ interface WindowOptions {
    * - **Windows**: If using decorations or shadows, you may want to try this workaround <https://github.com/tauri-apps/tao/issues/72#issuecomment-975607891>
    * - **Linux**: Unsupported
    */
-  windowEffects?: Effects
+  windowEffects?: Effects;
   /**
    * Set the window background color.
    *
@@ -2392,7 +2392,7 @@ interface WindowOptions {
    *
    * @since 2.1.0
    */
-  backgroundColor?: Color
+  backgroundColor?: Color;
 
   /** Change the default background throttling behaviour.
    *
@@ -2406,23 +2406,23 @@ interface WindowOptions {
    *
    * @since 2.3.0
    */
-  backgroundThrottling?: BackgroundThrottlingPolicy
+  backgroundThrottling?: BackgroundThrottlingPolicy;
   /**
    * Whether we should disable JavaScript code execution on the webview or not.
    */
-  javascriptDisabled?: boolean
+  javascriptDisabled?: boolean;
   /**
    * on macOS and iOS there is a link preview on long pressing links, this is enabled by default.
    * see https://docs.rs/objc2-web-kit/latest/objc2_web_kit/struct.WKWebView.html#method.allowsLinkPreview
    */
-  allowLinkPreview?: boolean
+  allowLinkPreview?: boolean;
   /**
    * Allows disabling the input accessory view on iOS.
    *
    * The accessory view is the view that appears above the keyboard when a text input element is focused.
    * It usually displays a view with "Done", "Next" buttons.
    */
-  disableInputAccessoryView?: boolean
+  disableInputAccessoryView?: boolean;
 }
 
 function mapMonitor(m: Monitor | null): Monitor | null {
@@ -2435,9 +2435,9 @@ function mapMonitor(m: Monitor | null): Monitor | null {
         size: new PhysicalSize(m.size),
         workArea: {
           position: new PhysicalPosition(m.workArea.position),
-          size: new PhysicalSize(m.workArea.size)
-        }
-      }
+          size: new PhysicalSize(m.workArea.size),
+        },
+      };
 }
 
 /**
@@ -2452,9 +2452,9 @@ function mapMonitor(m: Monitor | null): Monitor | null {
  * @since 1.0.0
  */
 async function currentMonitor(): Promise<Monitor | null> {
-  return invoke<Monitor | null>('plugin:window|current_monitor').then(
-    mapMonitor
-  )
+  return invoke<Monitor | null>("plugin:window|current_monitor").then(
+    mapMonitor,
+  );
 }
 
 /**
@@ -2469,9 +2469,9 @@ async function currentMonitor(): Promise<Monitor | null> {
  * @since 1.0.0
  */
 async function primaryMonitor(): Promise<Monitor | null> {
-  return invoke<Monitor | null>('plugin:window|primary_monitor').then(
-    mapMonitor
-  )
+  return invoke<Monitor | null>("plugin:window|primary_monitor").then(
+    mapMonitor,
+  );
 }
 
 /**
@@ -2485,10 +2485,10 @@ async function primaryMonitor(): Promise<Monitor | null> {
  * @since 1.0.0
  */
 async function monitorFromPoint(x: number, y: number): Promise<Monitor | null> {
-  return invoke<Monitor | null>('plugin:window|monitor_from_point', {
+  return invoke<Monitor | null>("plugin:window|monitor_from_point", {
     x,
-    y
-  }).then(mapMonitor)
+    y,
+  }).then(mapMonitor);
 }
 
 /**
@@ -2502,9 +2502,9 @@ async function monitorFromPoint(x: number, y: number): Promise<Monitor | null> {
  * @since 1.0.0
  */
 async function availableMonitors(): Promise<Monitor[]> {
-  return invoke<Monitor[]>('plugin:window|available_monitors').then(
-    (ms) => ms.map(mapMonitor) as Monitor[]
-  )
+  return invoke<Monitor[]>("plugin:window|available_monitors").then(
+    (ms) => ms.map(mapMonitor) as Monitor[],
+  );
 }
 
 /**
@@ -2518,9 +2518,9 @@ async function availableMonitors(): Promise<Monitor[]> {
  * The coordinates can be negative if the top-left hand corner of the window is outside of the visible screen region.
  */
 async function cursorPosition(): Promise<PhysicalPosition> {
-  return invoke<PhysicalPosition>('plugin:window|cursor_position').then(
-    (v) => new PhysicalPosition(v)
-  )
+  return invoke<PhysicalPosition>("plugin:window|cursor_position").then(
+    (v) => new PhysicalPosition(v),
+  );
 }
 
 export {
@@ -2539,8 +2539,8 @@ export {
   monitorFromPoint,
   primaryMonitor,
   availableMonitors,
-  cursorPosition
-}
+  cursorPosition,
+};
 
 export type {
   Effects,
@@ -2550,5 +2550,5 @@ export type {
   WindowOptions,
   Color,
   BackgroundThrottlingPolicy,
-  DragDropEvent
-}
+  DragDropEvent,
+};

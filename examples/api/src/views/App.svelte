@@ -1,48 +1,48 @@
 <script>
-  import { show, hide, setTheme, setDockVisibility } from '@tauri-apps/api/app'
+import { show, hide, setTheme, setDockVisibility } from "@tauri-apps/api/app";
 
-  let { onMessage } = $props()
-  /** @type {import('@tauri-apps/api/window').Theme | 'auto'} */
-  let theme = $state('auto')
-  let dockVisible = $state(true)
+const { onMessage } = $props();
+/** @type {import('@tauri-apps/api/window').Theme | 'auto'} */
+let theme = $state("auto");
+let dockVisible = $state(true);
 
-  function showApp() {
-    hideApp()
-      .then(() => {
-        setTimeout(() => {
-          show()
-            .then(() => onMessage('Shown app'))
-            .catch(onMessage)
-        }, 2000)
-      })
-      .catch(onMessage)
+function showApp() {
+  hideApp()
+    .then(() => {
+      setTimeout(() => {
+        show()
+          .then(() => onMessage("Shown app"))
+          .catch(onMessage);
+      }, 2000);
+    })
+    .catch(onMessage);
+}
+
+function hideApp() {
+  return hide()
+    .then(() => onMessage("Hide app"))
+    .catch(onMessage);
+}
+
+async function switchTheme() {
+  switch (theme) {
+    case "dark":
+      theme = "light";
+      break;
+    case "light":
+      theme = "auto";
+      break;
+    case "auto":
+      theme = "dark";
+      break;
   }
+  setTheme(theme === "auto" ? null : theme);
+}
 
-  function hideApp() {
-    return hide()
-      .then(() => onMessage('Hide app'))
-      .catch(onMessage)
-  }
-
-  async function switchTheme() {
-    switch (theme) {
-      case 'dark':
-        theme = 'light'
-        break
-      case 'light':
-        theme = 'auto'
-        break
-      case 'auto':
-        theme = 'dark'
-        break
-    }
-    setTheme(theme === 'auto' ? null : theme)
-  }
-
-  async function toggleDockVisibility() {
-    await setDockVisibility(!dockVisible)
-    dockVisible = !dockVisible
-  }
+async function toggleDockVisibility() {
+  await setDockVisibility(!dockVisible);
+  dockVisible = !dockVisible;
+}
 </script>
 
 <div>

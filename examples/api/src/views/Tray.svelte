@@ -1,34 +1,33 @@
 <script>
-  import { TrayIcon } from '@tauri-apps/api/tray'
-  import MenuBuilder from '../components/MenuBuilder.svelte'
-  import { Menu } from '@tauri-apps/api/menu'
+import { TrayIcon } from "@tauri-apps/api/tray";
+import { Menu } from "@tauri-apps/api/menu";
 
-  let { onMessage } = $props()
+const { onMessage } = $props();
 
-  let icon = $state(null)
-  let tooltip = $state(null)
-  let title = $state(null)
-  let iconAsTemplate = $state(false)
-  let menuOnLeftClick = $state(true)
-  let menuItems = $state([])
+const icon = $state(null);
+const tooltip = $state(null);
+const title = $state(null);
+const iconAsTemplate = $state(false);
+const menuOnLeftClick = $state(true);
+const menuItems = $state([]);
 
-  function onItemClick(detail) {
-    onMessage(`Item ${detail.text} clicked`)
-  }
+function onItemClick(detail) {
+  onMessage(`Item ${detail.text} clicked`);
+}
 
-  async function create() {
-    TrayIcon.new({
-      icon,
-      tooltip,
-      title,
-      iconAsTemplate,
-      menuOnLeftClick,
-      menu: await Menu.new({
-        items: menuItems.map((i) => i.item)
-      }),
-      action: (event) => onMessage(event)
-    }).catch(onMessage)
-  }
+async function create() {
+  TrayIcon.new({
+    icon,
+    tooltip,
+    title,
+    iconAsTemplate,
+    menuOnLeftClick,
+    menu: await Menu.new({
+      items: menuItems.map((i) => i.item),
+    }),
+    action: (event) => onMessage(event),
+  }).catch(onMessage);
+}
 </script>
 
 <div class="flex flex-col children:grow gap-2">

@@ -1,90 +1,90 @@
 <script>
-  import {
-    IconMenuItem,
-    CheckMenuItem,
-    PredefinedMenuItem,
-    MenuItem
-  } from '@tauri-apps/api/menu'
+import {
+  IconMenuItem,
+  CheckMenuItem,
+  PredefinedMenuItem,
+  MenuItem,
+} from "@tauri-apps/api/menu";
 
-  let { newItem, itemClick } = $props()
+const { newItem, itemClick } = $props();
 
-  let kind = $state('Normal')
-  let text = $state('')
-  let icon = $state('')
-  /** @type {import('@tauri-apps/api/menu').PredefinedMenuItemOptions['item'] | undefined} */
-  let predefinedItem = undefined
-  let checked = $state(true)
+let kind = $state("Normal");
+let text = $state("");
+const icon = $state("");
+/** @type {import('@tauri-apps/api/menu').PredefinedMenuItemOptions['item'] | undefined} */
+let predefinedItem ;
+const checked = $state(true);
 
-  const itemKinds = ['Normal', 'Icon', 'Check', 'Predefined']
-  const predefinedOptions = [
-    'Separator',
-    'Copy',
-    'Cut',
-    'Paste',
-    'SelectAll',
-    'Undo',
-    'Redo',
-    'Minimize',
-    'Maximize',
-    'Fullscreen',
-    'Hide',
-    'HideOthers',
-    'ShowAll',
-    'CloseWindow',
-    'Quit',
-    'Services'
-  ]
+const itemKinds = ["Normal", "Icon", "Check", "Predefined"];
+const predefinedOptions = [
+  "Separator",
+  "Copy",
+  "Cut",
+  "Paste",
+  "SelectAll",
+  "Undo",
+  "Redo",
+  "Minimize",
+  "Maximize",
+  "Fullscreen",
+  "Hide",
+  "HideOthers",
+  "ShowAll",
+  "CloseWindow",
+  "Quit",
+  "Services",
+];
 
-  function onKindChange(event) {
-    kind = event.currentTarget.value
+function onKindChange(event) {
+  kind = event.currentTarget.value;
+}
+
+function onPredefinedChange(event) {
+  predefinedItem = event.currentTarget.value;
+}
+
+async function create() {
+  let options = null;
+  let item = null;
+
+  const t = text;
+
+  switch (kind) {
+    case "Normal":
+      options = {
+        text,
+        action: (id) => itemClick({ id, text: t }),
+      };
+      item = await MenuItem.new(options);
+      break;
+    case "Icon":
+      options = {
+        text,
+        icon,
+        action: (id) => itemClick({ id, text: t }),
+      };
+      item = await IconMenuItem.new(options);
+      break;
+    case "Check":
+      options = {
+        text,
+        checked,
+        action: (id) => itemClick({ id, text: t }),
+      };
+      item = await CheckMenuItem.new(options);
+      break;
+    case "Predefined":
+      options = {
+        item: predefinedItem,
+      };
+      item = await PredefinedMenuItem.new(options);
+      break;
   }
+  newItem({ item, options });
 
-  function onPredefinedChange(event) {
-    predefinedItem = event.currentTarget.value
-  }
-
-  async function create() {
-    let options = null
-    let item = null
-
-    const t = text
-
-    switch (kind) {
-      case 'Normal':
-        options = {
-          text,
-          action: (id) => itemClick({ id, text: t })
-        }
-        item = await MenuItem.new(options)
-        break
-      case 'Icon':
-        options = {
-          text,
-          icon,
-          action: (id) => itemClick({ id, text: t })
-        }
-        item = await IconMenuItem.new(options)
-        break
-      case 'Check':
-        options = {
-          text,
-          checked,
-          action: (id) => itemClick({ id, text: t })
-        }
-        item = await CheckMenuItem.new(options)
-        break
-      case 'Predefined':
-        options = {
-          item: predefinedItem
-        }
-        item = await PredefinedMenuItem.new(options)
-        break
-    }
-    newItem({ item, options })
-
-    text = ''
-    predefinedItem = undefined
-  }
+  text = "";
+  predefinedItem = undefined;
+}
 </script>
 
 <div class="flex flex-row gap-2 flex-grow-0">

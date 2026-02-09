@@ -6,24 +6,24 @@
  * @typedef {{callback: string, error: string, data: *}} IsolationPayload - a valid isolation payload
  */
 
-;(function () {
+(() => {
   /**
    * @type {string}
    */
-  const pattern = window.__TAURI_INTERNALS__.__TAURI_PATTERN__.pattern
+  const pattern = window.__TAURI_INTERNALS__.__TAURI_PATTERN__.pattern;
 
   /**
    * @type {string}
    */
-  const isolationOrigin = __TEMPLATE_isolation_origin__
+  const isolationOrigin = __TEMPLATE_isolation_origin__;
 
   /**
    * @type {{queue: object[], ready: boolean, frame: HTMLElement | null}}
    */
-  const isolation = Object.create(null)
-  isolation.queue = []
-  isolation.ready = false
-  isolation.frame = null
+  const isolation = Object.create(null);
+  isolation.queue = [];
+  isolation.ready = false;
+  isolation.frame = null;
 
   /**
    * Detects if a message event is a valid isolation message.
@@ -33,18 +33,19 @@
    */
   function isIsolationMessage(event) {
     if (
-      typeof event.data === 'object'
-      && typeof event.data.payload === 'object'
+      typeof event.data === "object" &&
+      typeof event.data.payload === "object"
     ) {
-      const keys = Object.keys(event.data.payload || {})
+      const keys = Object.keys(event.data.payload || {});
       return (
-        keys.length > 0
-        && keys.every(
-          (key) => key === 'contentType' || key === 'nonce' || key === 'payload'
+        keys.length > 0 &&
+        keys.every(
+          (key) =>
+            key === "contentType" || key === "nonce" || key === "payload",
         )
-      )
+      );
     }
-    return false
+    return false;
   }
 
   /**
@@ -55,11 +56,11 @@
    */
   function isIsolationPayload(data) {
     return (
-      typeof data === 'object'
-      && 'callback' in data
-      && 'error' in data
-      && !isIsolationMessage(data)
-    )
+      typeof data === "object" &&
+      "callback" in data &&
+      "error" in data &&
+      !isIsolationMessage(data)
+    );
   }
 
   /**
@@ -70,22 +71,22 @@
   function sendIsolationMessage(data) {
     // set the frame dom element if it's not been set before
     if (!isolation.frame) {
-      const frame = document.querySelector('iframe#__tauri_isolation__')
+      const frame = document.querySelector("iframe#__tauri_isolation__");
       if (frame.src.startsWith(isolationOrigin)) {
-        isolation.frame = frame
+        isolation.frame = frame;
       } else {
         console.error(
-          'Tauri IPC found an isolation iframe, but it had the wrong origin'
-        )
+          "Tauri IPC found an isolation iframe, but it had the wrong origin",
+        );
       }
     }
 
     // ensure we have the target to send the message to
     if (!isolation.frame || !isolation.frame.contentWindow) {
       console.error(
-        'Tauri "Isolation" Pattern could not find the Isolation iframe window'
-      )
-      return
+        'Tauri "Isolation" Pattern could not find the Isolation iframe window',
+      );
+      return;
     }
 
     // `postMessage` uses `structuredClone` to serialize the data before sending it
@@ -96,115 +97,115 @@
       // if this value changes, make sure to update it in:
       // 1. process-ipc-message-fn.js
       // 2. core.ts
-      const SERIALIZE_TO_IPC_FN = '__TAURI_TO_IPC_KEY__'
+      const SERIALIZE_TO_IPC_FN = "__TAURI_TO_IPC_KEY__";
 
       if (
-        typeof data === 'object'
-        && data !== null
-        && 'constructor' in data
-        && data.constructor === Array
+        typeof data === "object" &&
+        data !== null &&
+        "constructor" in data &&
+        data.constructor === Array
       ) {
-        return data.map((v) => serializeIpcPayload(v))
+        return data.map((v) => serializeIpcPayload(v));
       }
 
       if (
-        typeof data === 'object'
-        && data !== null
-        && SERIALIZE_TO_IPC_FN in data
+        typeof data === "object" &&
+        data !== null &&
+        SERIALIZE_TO_IPC_FN in data
       ) {
-        return data[SERIALIZE_TO_IPC_FN]()
+        return data[SERIALIZE_TO_IPC_FN]();
       }
 
       if (
-        typeof data === 'object'
-        && data !== null
-        && 'constructor' in data
-        && data.constructor === Object
+        typeof data === "object" &&
+        data !== null &&
+        "constructor" in data &&
+        data.constructor === Object
       ) {
-        const acc = {}
+        const acc = {};
         Object.entries(data).forEach(([k, v]) => {
-          acc[k] = serializeIpcPayload(v)
-        })
-        return acc
+          acc[k] = serializeIpcPayload(v);
+        });
+        return acc;
       }
 
-      return data
+      return data;
     }
 
-    data.payload = serializeIpcPayload(data.payload)
+    data.payload = serializeIpcPayload(data.payload);
 
     isolation.frame.contentWindow.postMessage(
       data,
-      '*' /* todo: set this to the secure origin */
-    )
+      "*" /* todo: set this to the secure origin */,
+    );
   }
 
-  Object.defineProperty(window.__TAURI_INTERNALS__, 'ipc', {
+  Object.defineProperty(window.__TAURI_INTERNALS__, "ipc", {
     // todo: JSDoc this function
     value: Object.freeze((message) => {
       switch (pattern) {
-        case 'brownfield':
-          window.__TAURI_INTERNALS__.postMessage(message)
-          break
+        case "brownfield":
+          window.__TAURI_INTERNALS__.postMessage(message);
+          break;
 
-        case 'isolation':
+        case "isolation":
           if (!isIsolationPayload(message)) {
             console.error(
               'Tauri "Isolation" Pattern found an invalid isolation message payload',
-              message
-            )
-            break
+              message,
+            );
+            break;
           }
 
           if (isolation.ready) {
-            sendIsolationMessage(message)
+            sendIsolationMessage(message);
           } else {
-            isolation.queue.push(message)
+            isolation.queue.push(message);
           }
 
-          break
+          break;
 
-        case 'error':
+        case "error":
           console.error(
-            'Tauri IPC found a Tauri Pattern, but it was an error. Check for other log messages to find the cause.'
-          )
-          break
+            "Tauri IPC found a Tauri Pattern, but it was an error. Check for other log messages to find the cause.",
+          );
+          break;
 
         default:
           console.error(
-            'Tauri IPC did not find a Tauri Pattern that it understood.'
-          )
-          break
+            "Tauri IPC did not find a Tauri Pattern that it understood.",
+          );
+          break;
       }
-    })
-  })
+    }),
+  });
 
   /**
    * IMPORTANT: See isolation_secure.js for the isolation frame implementation.
    * main frame -> isolation frame = isolation payload
    * isolation frame -> main frame = isolation message
    */
-  if (pattern === 'isolation') {
+  if (pattern === "isolation") {
     window.addEventListener(
-      'message',
+      "message",
       (event) => {
         // watch for the isolation frame being ready and flush any queued messages
-        if (event.data === '__TAURI_ISOLATION_READY__') {
-          isolation.ready = true
+        if (event.data === "__TAURI_ISOLATION_READY__") {
+          isolation.ready = true;
 
           for (const message of isolation.queue) {
-            sendIsolationMessage(message)
+            sendIsolationMessage(message);
           }
 
-          isolation.queue = []
-          return
+          isolation.queue = [];
+          return;
         }
 
         if (isIsolationMessage(event)) {
-          window.__TAURI_INTERNALS__.postMessage(event.data)
+          window.__TAURI_INTERNALS__.postMessage(event.data);
         }
       },
-      false
-    )
+      false,
+    );
   }
-})()
+})();

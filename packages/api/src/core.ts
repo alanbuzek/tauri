@@ -56,7 +56,7 @@
 // if this value changes, make sure to update it in:
 // 1. ipc.js
 // 2. process-ipc-message-fn.js
-export const SERIALIZE_TO_IPC_FN = '__TAURI_TO_IPC_KEY__'
+export const SERIALIZE_TO_IPC_FN = "__TAURI_TO_IPC_KEY__";
 
 /**
  * Stores the callback in a known location, and returns an identifier that can be passed to the backend.
@@ -69,23 +69,23 @@ export const SERIALIZE_TO_IPC_FN = '__TAURI_TO_IPC_KEY__'
 function transformCallback<T = unknown>(
   // TODO: Make this not optional in v3
   callback?: (response: T) => void,
-  once = false
+  once = false,
 ): number {
-  return window.__TAURI_INTERNALS__.transformCallback(callback, once)
+  return window.__TAURI_INTERNALS__.transformCallback(callback, once);
 }
 
 class Channel<T = unknown> {
   /** The callback id returned from {@linkcode transformCallback} */
-  id: number
-  #onmessage: (response: T) => void
+  id: number;
+  #onmessage: (response: T) => void;
 
   // the index is used as a mechanism to preserve message order
-  #nextMessageIndex = 0
-  #pendingMessages: T[] = []
-  #messageEndIndex: number | undefined
+  #nextMessageIndex = 0;
+  #pendingMessages: T[] = [];
+  #messageEndIndex: number | undefined;
 
   constructor(onmessage?: (response: T) => void) {
-    this.#onmessage = onmessage || (() => {})
+    this.#onmessage = onmessage || (() => {});
 
     this.id = transformCallback<
       // Normal message
@@ -93,82 +93,82 @@ class Channel<T = unknown> {
       // Message when the channel gets dropped in the rust side
       | { end: true; index: number }
     >((rawMessage) => {
-      const index = rawMessage.index
+      const index = rawMessage.index;
 
-      if ('end' in rawMessage) {
+      if ("end" in rawMessage) {
         if (index == this.#nextMessageIndex) {
-          this.cleanupCallback()
+          this.cleanupCallback();
         } else {
-          this.#messageEndIndex = index
+          this.#messageEndIndex = index;
         }
-        return
+        return;
       }
 
-      const message = rawMessage.message
+      const message = rawMessage.message;
       // Process the message if we're at the right order
       if (index == this.#nextMessageIndex) {
-        this.#onmessage(message)
-        this.#nextMessageIndex += 1
+        this.#onmessage(message);
+        this.#nextMessageIndex += 1;
 
         // process pending messages
         while (this.#nextMessageIndex in this.#pendingMessages) {
-          const message = this.#pendingMessages[this.#nextMessageIndex]
-          this.#onmessage(message)
+          const message = this.#pendingMessages[this.#nextMessageIndex];
+          this.#onmessage(message);
           // eslint-disable-next-line @typescript-eslint/no-array-delete
-          delete this.#pendingMessages[this.#nextMessageIndex]
-          this.#nextMessageIndex += 1
+          delete this.#pendingMessages[this.#nextMessageIndex];
+          this.#nextMessageIndex += 1;
         }
 
         if (this.#nextMessageIndex === this.#messageEndIndex) {
-          this.cleanupCallback()
+          this.cleanupCallback();
         }
       }
       // Queue the message if we're not
       else {
         // eslint-disable-next-line security/detect-object-injection
-        this.#pendingMessages[index] = message
+        this.#pendingMessages[index] = message;
       }
-    })
+    });
   }
 
   private cleanupCallback() {
-    window.__TAURI_INTERNALS__.unregisterCallback(this.id)
+    window.__TAURI_INTERNALS__.unregisterCallback(this.id);
   }
 
   set onmessage(handler: (response: T) => void) {
-    this.#onmessage = handler
+    this.#onmessage = handler;
   }
 
   get onmessage(): (response: T) => void {
-    return this.#onmessage
+    return this.#onmessage;
   }
 
   [SERIALIZE_TO_IPC_FN]() {
-    return `__CHANNEL__:${this.id}`
+    return `__CHANNEL__:${this.id}`;
   }
 
   toJSON(): string {
     // eslint-disable-next-line security/detect-object-injection
-    return this[SERIALIZE_TO_IPC_FN]()
+    return this[SERIALIZE_TO_IPC_FN]();
   }
 }
 
 class PluginListener {
-  plugin: string
-  event: string
-  channelId: number
+  plugin: string;
+  event: string;
+  channelId: number;
 
   constructor(plugin: string, event: string, channelId: number) {
-    this.plugin = plugin
-    this.event = event
-    this.channelId = channelId
+    this.plugin = plugin;
+    this.event = event;
+    this.channelId = channelId;
   }
 
   async unregister(): Promise<void> {
     return invoke(`plugin:${this.plugin}|remove_listener`, {
       event: this.event,
-      channelId: this.channelId
-    })
+      channelId: this.channelId,
+    });
   }
 }
 
@@ -182,15 +182,19 @@ class PluginListener {
 async function addPluginListener<T>(
   plugin: string,
   event: string,
-  cb: (payload: T) => void
+  cb: (payload: T) => void,
 ): Promise<PluginListener> {
-  const handler = new Channel<T>(cb)
+  const handler = new Channel<T>(cb);
   return invoke(`plugin:${plugin}|registerListener`, { event, handler }).then(
-    () => new PluginListener(plugin, event, handler.id)
-  )
+    () => new PluginListener(plugin, event, handler.id),
+  );
 }
 
-type PermissionState = 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale'
+type PermissionState =
+  | "granted"
+  | "denied"
+  | "prompt"
+  | "prompt-with-rationale";
 
 /**
  * Get permission state for a plugin.
@@ -198,7 +202,7 @@ type PermissionState = 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale'
  * This should be used by plugin authors to wrap their actual implementation.
  */
 async function checkPermissions<T>(plugin: string): Promise<T> {
-  return invoke(`plugin:${plugin}|check_permissions`)
+  return invoke(`plugin:${plugin}|check_permissions`);
 }
 
 /**
@@ -207,7 +211,7 @@ async function checkPermissions<T>(plugin: string): Promise<T> {
  * This should be used by plugin authors to wrap their actual implementation.
  */
 async function requestPermissions<T>(plugin: string): Promise<T> {
-  return invoke(`plugin:${plugin}|request_permissions`)
+  return invoke(`plugin:${plugin}|request_permissions`);
 }
 
 /**
@@ -215,13 +219,13 @@ async function requestPermissions<T>(plugin: string): Promise<T> {
  *
  * @since 1.0.0
  */
-type InvokeArgs = Record<string, unknown> | number[] | ArrayBuffer | Uint8Array
+type InvokeArgs = Record<string, unknown> | number[] | ArrayBuffer | Uint8Array;
 
 /**
  * @since 2.0.0
  */
 interface InvokeOptions {
-  headers: HeadersInit
+  headers: HeadersInit;
 }
 
 /**
@@ -242,9 +246,9 @@ interface InvokeOptions {
 async function invoke<T>(
   cmd: string,
   args: InvokeArgs = {},
-  options?: InvokeOptions
+  options?: InvokeOptions,
 ): Promise<T> {
-  return window.__TAURI_INTERNALS__.invoke(cmd, args, options)
+  return window.__TAURI_INTERNALS__.invoke(cmd, args, options);
 }
 
 /**
@@ -277,8 +281,8 @@ async function invoke<T>(
  *
  * @since 1.0.0
  */
-function convertFileSrc(filePath: string, protocol = 'asset'): string {
-  return window.__TAURI_INTERNALS__.convertFileSrc(filePath, protocol)
+function convertFileSrc(filePath: string, protocol = "asset"): string {
+  return window.__TAURI_INTERNALS__.convertFileSrc(filePath, protocol);
 }
 
 /**
@@ -304,14 +308,14 @@ function convertFileSrc(filePath: string, protocol = 'asset'): string {
  * ```
  */
 export class Resource {
-  readonly #rid: number
+  readonly #rid: number;
 
   get rid(): number {
-    return this.#rid
+    return this.#rid;
   }
 
   constructor(rid: number) {
-    this.#rid = rid
+    this.#rid = rid;
   }
 
   /**
@@ -319,28 +323,28 @@ export class Resource {
    * **You should not call any method on this object anymore and should drop any reference to it.**
    */
   async close(): Promise<void> {
-    return invoke('plugin:resources|close', {
-      rid: this.rid
-    })
+    return invoke("plugin:resources|close", {
+      rid: this.rid,
+    });
   }
 }
 
 function isTauri(): boolean {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
-  return !!((globalThis as any) || window).isTauri
+  return !!((globalThis as any) || window).isTauri;
 }
 
-export type { InvokeArgs, InvokeOptions }
+export type { InvokeArgs, InvokeOptions };
 
 export {
   transformCallback,
   Channel,
   PluginListener,
   addPluginListener,
-  PermissionState,
+  type PermissionState,
   checkPermissions,
   requestPermissions,
   invoke,
   convertFileSrc,
-  isTauri
-}
+  isTauri,
+};

@@ -25,23 +25,23 @@
       const counterContainer = document.querySelector('#counter')
 
       document.addEventListener('DOMContentLoaded', async () => {
-        let currentCount = await invoke('get')
+        const currentCount = await invoke('get')
         counterContainer.innerText = currentCount
         console.log('loaded')
       })
 
       incrementBtn.addEventListener('click', async () => {
-        let newCount = await invoke('increment')
+        const newCount = await invoke('increment')
         counterContainer.innerText = newCount
       })
 
       decrementBtn.addEventListener('click', async () => {
-        let newCount = await invoke('decrement')
+        const newCount = await invoke('decrement')
         counterContainer.innerText = newCount
       })
 
       resetBtn.addEventListener('click', async () => {
-        let newCount = await invoke('reset')
+        const newCount = await invoke('reset')
         counterContainer.innerText = newCount
       })
     </script>

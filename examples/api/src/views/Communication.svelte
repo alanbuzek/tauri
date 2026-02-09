@@ -1,60 +1,60 @@
 <script>
-  import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
-  import { Channel, invoke } from '@tauri-apps/api/core'
-  import { onMount, onDestroy } from 'svelte'
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { Channel, invoke } from "@tauri-apps/api/core";
+import { onMount, onDestroy } from "svelte";
 
-  let { onMessage } = $props()
-  let unlisten
+const { onMessage } = $props();
+let unlisten;
 
-  const webviewWindow = getCurrentWebviewWindow()
+const webviewWindow = getCurrentWebviewWindow();
 
-  onMount(async () => {
-    unlisten = await webviewWindow.listen('rust-event', onMessage)
+onMount(async () => {
+  unlisten = await webviewWindow.listen("rust-event", onMessage);
+});
+onDestroy(() => {
+  if (unlisten) {
+    unlisten();
+  }
+});
+
+function log() {
+  invoke("log_operation", {
+    event: "tauri-click",
+    payload: "this payload is optional because we used Option in Rust",
+  });
+}
+
+function performRequest() {
+  invoke("perform_request", {
+    endpoint: "dummy endpoint arg",
+    body: {
+      id: 5,
+      name: "test",
+    },
   })
-  onDestroy(() => {
-    if (unlisten) {
-      unlisten()
-    }
+    .then(onMessage)
+    .catch(onMessage);
+}
+
+function echo() {
+  invoke("echo", {
+    message: "Tauri JSON request!",
   })
+    .then(onMessage)
+    .catch(onMessage);
 
-  function log() {
-    invoke('log_operation', {
-      event: 'tauri-click',
-      payload: 'this payload is optional because we used Option in Rust'
-    })
-  }
+  invoke("echo", [1, 2, 3]).then(onMessage).catch(onMessage);
+}
 
-  function performRequest() {
-    invoke('perform_request', {
-      endpoint: 'dummy endpoint arg',
-      body: {
-        id: 5,
-        name: 'test'
-      }
-    })
-      .then(onMessage)
-      .catch(onMessage)
-  }
+function spam() {
+  const channel = new Channel();
+  channel.onmessage = onMessage;
+  invoke("spam", { channel });
+}
 
-  function echo() {
-    invoke('echo', {
-      message: 'Tauri JSON request!'
-    })
-      .then(onMessage)
-      .catch(onMessage)
-
-    invoke('echo', [1, 2, 3]).then(onMessage).catch(onMessage)
-  }
-
-  function spam() {
-    const channel = new Channel()
-    channel.onmessage = onMessage
-    invoke('spam', { channel })
-  }
-
-  function emitEvent() {
-    webviewWindow.emit('js-event', 'this is the payload string')
-  }
+function emitEvent() {
+  webviewWindow.emit("js-event", "this is the payload string");
+}
 </script>
 
 <div>

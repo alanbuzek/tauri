@@ -1,6 +1,6 @@
-{{#if license_header}}
-{{ license_header }}
-{{/if}}
+{#if license_header}
+{license_header }
+{/if}}
 import { invoke } from '@tauri-apps/api/core'
 
 export async function ping(value: string): Promise<string | null> {

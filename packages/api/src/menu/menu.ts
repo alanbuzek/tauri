@@ -2,27 +2,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-import {
+import type {
   MenuItemOptions,
   SubmenuOptions,
   IconMenuItemOptions,
   PredefinedMenuItemOptions,
-  CheckMenuItemOptions
-} from '../menu'
-import { MenuItem } from './menuItem'
-import { CheckMenuItem } from './checkMenuItem'
-import { IconMenuItem } from './iconMenuItem'
-import { PredefinedMenuItem } from './predefinedMenuItem'
-import { itemFromKind, Submenu } from './submenu'
-import { type LogicalPosition, PhysicalPosition, Position } from '../dpi'
-import { type Window } from '../window'
-import { invoke } from '../core'
-import { type ItemKind, MenuItemBase, newMenu } from './base'
+  CheckMenuItemOptions,
+} from "../menu";
+import type { MenuItem } from "./menuItem";
+import type { CheckMenuItem } from "./checkMenuItem";
+import type { IconMenuItem } from "./iconMenuItem";
+import type { PredefinedMenuItem } from "./predefinedMenuItem";
+import { itemFromKind, type Submenu } from "./submenu";
+import { type LogicalPosition, type PhysicalPosition, Position } from "../dpi";
+import type { Window } from "../window";
+import { invoke } from "../core";
+import { type ItemKind, MenuItemBase, newMenu } from "./base";
 
 /** Options for creating a new menu. */
 export interface MenuOptions {
   /** Specify an id to use for the new menu. */
-  id?: string
+  id?: string;
   /** List of items to add to the new menu. */
   items?: Array<
     | Submenu
@@ -35,7 +35,7 @@ export interface MenuOptions {
     | IconMenuItemOptions
     | PredefinedMenuItemOptions
     | CheckMenuItemOptions
-  >
+  >;
 }
 
 /** A type that is either a menu bar on the window
@@ -48,19 +48,19 @@ export interface MenuOptions {
 export class Menu extends MenuItemBase {
   /** @ignore */
   protected constructor(rid: number, id: string) {
-    super(rid, id, 'Menu')
+    super(rid, id, "Menu");
   }
 
   /** Create a new menu. */
   static async new(opts?: MenuOptions): Promise<Menu> {
-    return newMenu('Menu', opts).then(([rid, id]) => new Menu(rid, id))
+    return newMenu("Menu", opts).then(([rid, id]) => new Menu(rid, id));
   }
 
   /** Create a default menu. */
   static async default(): Promise<Menu> {
-    return invoke<[number, string]>('plugin:menu|create_default').then(
-      ([rid, id]) => new Menu(rid, id)
-    )
+    return invoke<[number, string]>("plugin:menu|create_default").then(
+      ([rid, id]) => new Menu(rid, id),
+    );
   }
 
   /**
@@ -81,15 +81,15 @@ export class Menu extends MenuItemBase {
       | SubmenuOptions
       | IconMenuItemOptions
       | PredefinedMenuItemOptions
-      | CheckMenuItemOptions
+      | CheckMenuItemOptions,
   >(items: T | T[]): Promise<void> {
-    return invoke('plugin:menu|append', {
+    return invoke("plugin:menu|append", {
       rid: this.rid,
       kind: this.kind,
       items: (Array.isArray(items) ? items : [items]).map((i) =>
-        'rid' in i ? [i.rid, i.kind] : i
-      )
-    })
+        "rid" in i ? [i.rid, i.kind] : i,
+      ),
+    });
   }
 
   /**
@@ -110,15 +110,15 @@ export class Menu extends MenuItemBase {
       | SubmenuOptions
       | IconMenuItemOptions
       | PredefinedMenuItemOptions
-      | CheckMenuItemOptions
+      | CheckMenuItemOptions,
   >(items: T | T[]): Promise<void> {
-    return invoke('plugin:menu|prepend', {
+    return invoke("plugin:menu|prepend", {
       rid: this.rid,
       kind: this.kind,
       items: (Array.isArray(items) ? items : [items]).map((i) =>
-        'rid' in i ? [i.rid, i.kind] : i
-      )
-    })
+        "rid" in i ? [i.rid, i.kind] : i,
+      ),
+    });
   }
 
   /**
@@ -139,32 +139,37 @@ export class Menu extends MenuItemBase {
       | SubmenuOptions
       | IconMenuItemOptions
       | PredefinedMenuItemOptions
-      | CheckMenuItemOptions
+      | CheckMenuItemOptions,
   >(items: T | T[], position: number): Promise<void> {
-    return invoke('plugin:menu|insert', {
+    return invoke("plugin:menu|insert", {
       rid: this.rid,
       kind: this.kind,
       items: (Array.isArray(items) ? items : [items]).map((i) =>
-        'rid' in i ? [i.rid, i.kind] : i
+        "rid" in i ? [i.rid, i.kind] : i,
       ),
-      position
-    })
+      position,
+    });
   }
 
   /** Remove a menu item from this menu. */
   async remove(
-    item: Submenu | MenuItem | PredefinedMenuItem | CheckMenuItem | IconMenuItem
+    item:
+      | Submenu
+      | MenuItem
+      | PredefinedMenuItem
+      | CheckMenuItem
+      | IconMenuItem,
   ): Promise<void> {
-    return invoke('plugin:menu|remove', {
+    return invoke("plugin:menu|remove", {
       rid: this.rid,
       kind: this.kind,
-      item: [item.rid, item.kind]
-    })
+      item: [item.rid, item.kind],
+    });
   }
 
   /** Remove a menu item from this menu at the specified position. */
   async removeAt(
-    position: number
+    position: number,
   ): Promise<
     | Submenu
     | MenuItem
@@ -173,11 +178,11 @@ export class Menu extends MenuItemBase {
     | IconMenuItem
     | null
   > {
-    return invoke<[number, string, ItemKind]>('plugin:menu|remove_at', {
+    return invoke<[number, string, ItemKind]>("plugin:menu|remove_at", {
       rid: this.rid,
       kind: this.kind,
-      position
-    }).then(itemFromKind)
+      position,
+    }).then(itemFromKind);
   }
 
   /** Returns a list of menu items that has been added to this menu. */
@@ -186,15 +191,15 @@ export class Menu extends MenuItemBase {
       Submenu | MenuItem | PredefinedMenuItem | CheckMenuItem | IconMenuItem
     >
   > {
-    return invoke<Array<[number, string, ItemKind]>>('plugin:menu|items', {
+    return invoke<Array<[number, string, ItemKind]>>("plugin:menu|items", {
       rid: this.rid,
-      kind: this.kind
-    }).then((i) => i.map(itemFromKind))
+      kind: this.kind,
+    }).then((i) => i.map(itemFromKind));
   }
 
   /** Retrieves the menu item matching the given identifier. */
   async get(
-    id: string
+    id: string,
   ): Promise<
     | Submenu
     | MenuItem
@@ -203,11 +208,11 @@ export class Menu extends MenuItemBase {
     | IconMenuItem
     | null
   > {
-    return invoke<[number, string, ItemKind] | null>('plugin:menu|get', {
+    return invoke<[number, string, ItemKind] | null>("plugin:menu|get", {
       rid: this.rid,
       kind: this.kind,
-      id
-    }).then((r) => (r ? itemFromKind(r) : null))
+      id,
+    }).then((r) => (r ? itemFromKind(r) : null));
   }
 
   /**
@@ -218,14 +223,14 @@ export class Menu extends MenuItemBase {
    */
   async popup(
     at?: PhysicalPosition | LogicalPosition | Position,
-    window?: Window
+    window?: Window,
   ): Promise<void> {
-    return invoke('plugin:menu|popup', {
+    return invoke("plugin:menu|popup", {
       rid: this.rid,
       kind: this.kind,
       window: window?.label ?? null,
-      at: at instanceof Position ? at : at ? new Position(at) : null
-    })
+      at: at instanceof Position ? at : at ? new Position(at) : null,
+    });
   }
 
   /**
@@ -235,9 +240,9 @@ export class Menu extends MenuItemBase {
    * this menu will be assigned to it.
    */
   async setAsAppMenu(): Promise<Menu | null> {
-    return invoke<[number, string] | null>('plugin:menu|set_as_app_menu', {
-      rid: this.rid
-    }).then((r) => (r ? new Menu(r[0], r[1]) : null))
+    return invoke<[number, string] | null>("plugin:menu|set_as_app_menu", {
+      rid: this.rid,
+    }).then((r) => (r ? new Menu(r[0], r[1]) : null));
   }
 
   /**
@@ -249,9 +254,9 @@ export class Menu extends MenuItemBase {
    * window, if you need to set it, use {@linkcode Menu.setAsAppMenu} instead.
    */
   async setAsWindowMenu(window?: Window): Promise<Menu | null> {
-    return invoke<[number, string] | null>('plugin:menu|set_as_window_menu', {
+    return invoke<[number, string] | null>("plugin:menu|set_as_window_menu", {
       rid: this.rid,
-      window: window?.label ?? null
-    }).then((r) => (r ? new Menu(r[0], r[1]) : null))
+      window: window?.label ?? null,
+    }).then((r) => (r ? new Menu(r[0], r[1]) : null));
   }
 }

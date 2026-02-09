@@ -1,222 +1,222 @@
 <script>
-  import { onMount, tick } from 'svelte'
-  import { writable } from 'svelte/store'
-  import { invoke } from '@tauri-apps/api/core'
-  import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
-  import { setTheme } from '@tauri-apps/api/app'
+import { onMount, tick } from "svelte";
+import { writable } from "svelte/store";
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { setTheme } from "@tauri-apps/api/app";
 
-  import Welcome from './views/Welcome.svelte'
-  import Communication from './views/Communication.svelte'
-  import Window from './views/Window.svelte'
-  import WebRTC from './views/WebRTC.svelte'
-  import App from './views/App.svelte'
-  import Menu from './views/Menu.svelte'
-  import Tray from './views/Tray.svelte'
+import Welcome from "./views/Welcome.svelte";
+import Communication from "./views/Communication.svelte";
+import Window from "./views/Window.svelte";
+import WebRTC from "./views/WebRTC.svelte";
+import App from "./views/App.svelte";
+import Menu from "./views/Menu.svelte";
+import Tray from "./views/Tray.svelte";
 
-  document.addEventListener('keydown', (event) => {
-    if (event.ctrlKey && event.key === 'b') {
-      invoke('plugin:app-menu|toggle')
-    }
-  })
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey && event.key === "b") {
+    invoke("plugin:app-menu|toggle");
+  }
+});
 
-  const appWindow = getCurrentWebviewWindow()
-  appWindow.onDragDropEvent((event) => {
-    onMessage(event.payload)
-  })
+const appWindow = getCurrentWebviewWindow();
+appWindow.onDragDropEvent((event) => {
+  onMessage(event.payload);
+});
 
-  const userAgent = navigator.userAgent.toLowerCase()
-  const isMobile = userAgent.includes('android') || userAgent.includes('iphone')
+const userAgent = navigator.userAgent.toLowerCase();
+const isMobile = userAgent.includes("android") || userAgent.includes("iphone");
 
-  const desktopViews = [
+const desktopViews = [
+  {
+    label: "App",
+    component: App,
+    icon: "i-codicon-hubot",
+  },
+  {
+    label: "Window",
+    component: Window,
+    icon: "i-codicon-window",
+  },
+  {
+    label: "Menu",
+    component: Menu,
+    icon: "i-ph-list",
+  },
+  {
+    label: "Tray",
+    component: Tray,
+    icon: "i-ph-tray",
+  },
+];
+
+const views = [
+  {
+    label: "Welcome",
+    component: Welcome,
+    icon: "i-ph-hand-waving",
+  },
+  {
+    label: "Communication",
+    component: Communication,
+    icon: "i-codicon-radio-tower",
+  },
+  ...(isMobile ? [] : desktopViews),
+  {
+    label: "WebRTC",
+    component: WebRTC,
+    icon: "i-ph-broadcast",
+  },
+];
+
+let selected = $state.raw(views[0]);
+function select(view) {
+  selected = view;
+}
+
+// dark/light
+let isDark = $state();
+onMount(() => {
+  isDark = localStorage && localStorage.getItem("theme") == "dark";
+  applyTheme(isDark);
+});
+function applyTheme(isDark) {
+  const html = document.querySelector("html");
+  isDark ? html.classList.add("dark") : html.classList.remove("dark");
+  localStorage && localStorage.setItem("theme", isDark ? "dark" : "");
+}
+function toggleDark() {
+  isDark = !isDark;
+  applyTheme(isDark);
+  setTheme(isDark ? "dark" : "light");
+}
+
+// Console
+const messages = writable([]);
+const consoleTextEl = $state();
+
+// this function is renders HTML without sanitizing it so it's insecure
+// we only use it with our own input data
+async function insecureRenderHtml(html) {
+  messages.update((r) => [
+    ...r,
     {
-      label: 'App',
-      component: App,
-      icon: 'i-codicon-hubot'
+      html: `<pre><strong class="text-accent dark:text-darkAccent">[${new Date().toLocaleTimeString()}]:</strong> ${html}</pre>`,
     },
-    {
-      label: 'Window',
-      component: Window,
-      icon: 'i-codicon-window'
-    },
-    {
-      label: 'Menu',
-      component: Menu,
-      icon: 'i-ph-list'
-    },
-    {
-      label: 'Tray',
-      component: Tray,
-      icon: 'i-ph-tray'
+  ]);
+  await tick();
+  if (consoleTextEl) consoleTextEl.scrollTop = consoleTextEl.scrollHeight;
+}
+
+async function onMessage(value) {
+  const valueStr =
+    typeof value === "string"
+      ? value
+      : JSON.stringify(
+          value instanceof ArrayBuffer
+            ? Array.from(new Uint8Array(value))
+            : value,
+          null,
+          1,
+        );
+  insecureRenderHtml(valueStr);
+}
+
+function clear() {
+  messages.update(() => []);
+}
+
+let consoleEl = $state(),
+  consoleH,
+  cStartY;
+const minConsoleHeight = 50;
+function startResizingConsole(e) {
+  cStartY = e.clientY;
+
+  const styles = window.getComputedStyle(consoleEl);
+  consoleH = Number.parseInt(styles.height, 10);
+
+  const moveHandler = (e) => {
+    const dy = e.clientY - cStartY;
+    const newH = consoleH - dy;
+    consoleEl.style.height = `${
+      newH < minConsoleHeight ? minConsoleHeight : newH
+    }px`;
+  };
+  const upHandler = () => {
+    document.removeEventListener("mouseup", upHandler);
+    document.removeEventListener("mousemove", moveHandler);
+  };
+  document.addEventListener("mouseup", upHandler);
+  document.addEventListener("mousemove", moveHandler);
+}
+
+// mobile
+let isSideBarOpen = $state(false);
+let sidebar;
+let sidebarToggle;
+let isDraggingSideBar = false;
+let draggingStartPosX = 0;
+let draggingEndPosX = 0;
+const clamp = (min, num, max) => Math.min(Math.max(num, min), max);
+
+function toggleSidebar(sidebar, isSideBarOpen) {
+  sidebar.style.setProperty(
+    "--translate-x",
+    `${isSideBarOpen ? "0" : "-18.75"}rem`,
+  );
+}
+
+onMount(() => {
+  sidebar = document.querySelector("#sidebar");
+  sidebarToggle = document.querySelector("#sidebarToggle");
+
+  document.addEventListener("click", (e) => {
+    if (sidebarToggle.contains(e.target)) {
+      isSideBarOpen = !isSideBarOpen;
+    } else if (isSideBarOpen && !sidebar.contains(e.target)) {
+      isSideBarOpen = false;
     }
-  ]
+  });
 
-  const views = [
-    {
-      label: 'Welcome',
-      component: Welcome,
-      icon: 'i-ph-hand-waving'
-    },
-    {
-      label: 'Communication',
-      component: Communication,
-      icon: 'i-codicon-radio-tower'
-    },
-    ...(isMobile ? [] : desktopViews),
-    {
-      label: 'WebRTC',
-      component: WebRTC,
-      icon: 'i-ph-broadcast'
+  document.addEventListener("touchstart", (e) => {
+    if (sidebarToggle.contains(e.target)) return;
+
+    const x = e.touches[0].clientX;
+    if ((0 < x && x < 20 && !isSideBarOpen) || isSideBarOpen) {
+      isDraggingSideBar = true;
+      draggingStartPosX = x;
     }
-  ]
+  });
 
-  let selected = $state.raw(views[0])
-  function select(view) {
-    selected = view
-  }
-
-  // dark/light
-  let isDark = $state()
-  onMount(() => {
-    isDark = localStorage && localStorage.getItem('theme') == 'dark'
-    applyTheme(isDark)
-  })
-  function applyTheme(isDark) {
-    const html = document.querySelector('html')
-    isDark ? html.classList.add('dark') : html.classList.remove('dark')
-    localStorage && localStorage.setItem('theme', isDark ? 'dark' : '')
-  }
-  function toggleDark() {
-    isDark = !isDark
-    applyTheme(isDark)
-    setTheme(isDark ? 'dark' : 'light')
-  }
-
-  // Console
-  let messages = writable([])
-  let consoleTextEl = $state()
-
-  // this function is renders HTML without sanitizing it so it's insecure
-  // we only use it with our own input data
-  async function insecureRenderHtml(html) {
-    messages.update((r) => [
-      ...r,
-      {
-        html: `<pre><strong class="text-accent dark:text-darkAccent">[${new Date().toLocaleTimeString()}]:</strong> ${html}</pre>`
-      }
-    ])
-    await tick()
-    if (consoleTextEl) consoleTextEl.scrollTop = consoleTextEl.scrollHeight
-  }
-
-  async function onMessage(value) {
-    const valueStr =
-      typeof value === 'string'
-        ? value
-        : JSON.stringify(
-            value instanceof ArrayBuffer
-              ? Array.from(new Uint8Array(value))
-              : value,
-            null,
-            1
-          )
-    insecureRenderHtml(valueStr)
-  }
-
-  function clear() {
-    messages.update(() => [])
-  }
-
-  let consoleEl = $state(),
-    consoleH,
-    cStartY
-  let minConsoleHeight = 50
-  function startResizingConsole(e) {
-    cStartY = e.clientY
-
-    const styles = window.getComputedStyle(consoleEl)
-    consoleH = parseInt(styles.height, 10)
-
-    const moveHandler = (e) => {
-      const dy = e.clientY - cStartY
-      const newH = consoleH - dy
-      consoleEl.style.height = `${
-        newH < minConsoleHeight ? minConsoleHeight : newH
-      }px`
+  document.addEventListener("touchmove", (e) => {
+    if (isDraggingSideBar) {
+      const x = e.touches[0].clientX;
+      draggingEndPosX = x;
+      const delta = (x - draggingStartPosX) / 10;
+      sidebar.style.setProperty(
+        "--translate-x",
+        `-${clamp(0, isSideBarOpen ? 0 - delta : 18.75 - delta, 18.75)}rem`,
+      );
     }
-    const upHandler = () => {
-      document.removeEventListener('mouseup', upHandler)
-      document.removeEventListener('mousemove', moveHandler)
+  });
+
+  document.addEventListener("touchend", () => {
+    if (isDraggingSideBar) {
+      const delta = (draggingEndPosX - draggingStartPosX) / 10;
+      isSideBarOpen = isSideBarOpen ? delta > -(18.75 / 2) : delta > 18.75 / 2;
     }
-    document.addEventListener('mouseup', upHandler)
-    document.addEventListener('mousemove', moveHandler)
+
+    isDraggingSideBar = false;
+  });
+});
+
+$effect(() => {
+  const sidebar = document.querySelector("#sidebar");
+  if (sidebar) {
+    toggleSidebar(sidebar, isSideBarOpen);
   }
-
-  // mobile
-  let isSideBarOpen = $state(false)
-  let sidebar
-  let sidebarToggle
-  let isDraggingSideBar = false
-  let draggingStartPosX = 0
-  let draggingEndPosX = 0
-  const clamp = (min, num, max) => Math.min(Math.max(num, min), max)
-
-  function toggleSidebar(sidebar, isSideBarOpen) {
-    sidebar.style.setProperty(
-      '--translate-x',
-      `${isSideBarOpen ? '0' : '-18.75'}rem`
-    )
-  }
-
-  onMount(() => {
-    sidebar = document.querySelector('#sidebar')
-    sidebarToggle = document.querySelector('#sidebarToggle')
-
-    document.addEventListener('click', (e) => {
-      if (sidebarToggle.contains(e.target)) {
-        isSideBarOpen = !isSideBarOpen
-      } else if (isSideBarOpen && !sidebar.contains(e.target)) {
-        isSideBarOpen = false
-      }
-    })
-
-    document.addEventListener('touchstart', (e) => {
-      if (sidebarToggle.contains(e.target)) return
-
-      const x = e.touches[0].clientX
-      if ((0 < x && x < 20 && !isSideBarOpen) || isSideBarOpen) {
-        isDraggingSideBar = true
-        draggingStartPosX = x
-      }
-    })
-
-    document.addEventListener('touchmove', (e) => {
-      if (isDraggingSideBar) {
-        const x = e.touches[0].clientX
-        draggingEndPosX = x
-        const delta = (x - draggingStartPosX) / 10
-        sidebar.style.setProperty(
-          '--translate-x',
-          `-${clamp(0, isSideBarOpen ? 0 - delta : 18.75 - delta, 18.75)}rem`
-        )
-      }
-    })
-
-    document.addEventListener('touchend', () => {
-      if (isDraggingSideBar) {
-        const delta = (draggingEndPosX - draggingStartPosX) / 10
-        isSideBarOpen = isSideBarOpen ? delta > -(18.75 / 2) : delta > 18.75 / 2
-      }
-
-      isDraggingSideBar = false
-    })
-  })
-
-  $effect(() => {
-    const sidebar = document.querySelector('#sidebar')
-    if (sidebar) {
-      toggleSidebar(sidebar, isSideBarOpen)
-    }
-  })
+});
 </script>
 
 <!-- Sidebar toggle, only visible on small screens -->

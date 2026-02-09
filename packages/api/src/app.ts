@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-import { invoke } from './core'
-import { Image } from './image'
-import { Theme } from './window'
+import { invoke } from "./core";
+import { Image } from "./image";
+import type { Theme } from "./window";
 
 export type DataStoreIdentifier = [
   number,
@@ -22,8 +22,8 @@ export type DataStoreIdentifier = [
   number,
   number,
   number,
-  number
-]
+  number,
+];
 
 /**
  * Application metadata and related APIs.
@@ -42,7 +42,7 @@ export type DataStoreIdentifier = [
  * @since 1.0.0
  */
 async function getVersion(): Promise<string> {
-  return invoke('plugin:app|version')
+  return invoke("plugin:app|version");
 }
 
 /**
@@ -56,7 +56,7 @@ async function getVersion(): Promise<string> {
  * @since 1.0.0
  */
 async function getName(): Promise<string> {
-  return invoke('plugin:app|name')
+  return invoke("plugin:app|name");
 }
 
 /**
@@ -71,7 +71,7 @@ async function getName(): Promise<string> {
  * @since 1.0.0
  */
 async function getTauriVersion(): Promise<string> {
-  return invoke('plugin:app|tauri_version')
+  return invoke("plugin:app|tauri_version");
 }
 
 /**
@@ -87,7 +87,7 @@ async function getTauriVersion(): Promise<string> {
  * @since 2.4.0
  */
 async function getIdentifier(): Promise<string> {
-  return invoke('plugin:app|identifier')
+  return invoke("plugin:app|identifier");
 }
 
 /**
@@ -102,7 +102,7 @@ async function getIdentifier(): Promise<string> {
  * @since 1.2.0
  */
 async function show(): Promise<void> {
-  return invoke('plugin:app|app_show')
+  return invoke("plugin:app|app_show");
 }
 
 /**
@@ -117,7 +117,7 @@ async function show(): Promise<void> {
  * @since 1.2.0
  */
 async function hide(): Promise<void> {
-  return invoke('plugin:app|app_hide')
+  return invoke("plugin:app|app_hide");
 }
 
 /**
@@ -134,7 +134,7 @@ async function hide(): Promise<void> {
  * @since 2.4.0
  */
 async function fetchDataStoreIdentifiers(): Promise<DataStoreIdentifier[]> {
-  return invoke('plugin:app|fetch_data_store_identifiers')
+  return invoke("plugin:app|fetch_data_store_identifiers");
 }
 
 /**
@@ -155,9 +155,9 @@ async function fetchDataStoreIdentifiers(): Promise<DataStoreIdentifier[]> {
  * @since 2.4.0
  */
 async function removeDataStore(
-  uuid: DataStoreIdentifier
+  uuid: DataStoreIdentifier,
 ): Promise<DataStoreIdentifier[]> {
-  return invoke('plugin:app|remove_data_store', { uuid })
+  return invoke("plugin:app|remove_data_store", { uuid });
 }
 
 /**
@@ -172,9 +172,9 @@ async function removeDataStore(
  * @since 2.0.0
  */
 async function defaultWindowIcon(): Promise<Image | null> {
-  return invoke<number | null>('plugin:app|default_window_icon').then((rid) =>
-    rid ? new Image(rid) : null
-  )
+  return invoke<number | null>("plugin:app|default_window_icon").then((rid) =>
+    rid ? new Image(rid) : null,
+  );
 }
 
 /**
@@ -193,7 +193,7 @@ async function defaultWindowIcon(): Promise<Image | null> {
  * @since 2.0.0
  */
 async function setTheme(theme?: Theme | null): Promise<void> {
-  return invoke('plugin:app|set_app_theme', { theme })
+  return invoke("plugin:app|set_app_theme", { theme });
 }
 
 /**
@@ -203,7 +203,7 @@ async function setTheme(theme?: Theme | null): Promise<void> {
  * @since 2.5.0
  */
 async function setDockVisibility(visible: boolean): Promise<void> {
-  return invoke('plugin:app|set_dock_visibility', { visible })
+  return invoke("plugin:app|set_dock_visibility", { visible });
 }
 
 export {
@@ -217,5 +217,5 @@ export {
   setTheme,
   fetchDataStoreIdentifiers,
   removeDataStore,
-  setDockVisibility
-}
+  setDockVisibility,
+};

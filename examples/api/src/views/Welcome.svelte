@@ -1,26 +1,26 @@
 <script>
-  import { invoke } from '@tauri-apps/api/core'
-  import { getName, getVersion, getTauriVersion } from '@tauri-apps/api/app'
+import { invoke } from "@tauri-apps/api/core";
+import { getName, getVersion, getTauriVersion } from "@tauri-apps/api/app";
 
-  let { onMessage } = $props()
+const { onMessage } = $props();
 
-  let version = $state('1.0.0')
-  let tauriVersion = $state('1.0.0')
-  let appName = $state('Unknown')
+let version = $state("1.0.0");
+let tauriVersion = $state("1.0.0");
+let appName = $state("Unknown");
 
-  getName().then((n) => {
-    appName = n
-  })
-  getVersion().then((v) => {
-    version = v
-  })
-  getTauriVersion().then((v) => {
-    tauriVersion = v
-  })
+getName().then((n) => {
+  appName = n;
+});
+getVersion().then((v) => {
+  version = v;
+});
+getTauriVersion().then((v) => {
+  tauriVersion = v;
+});
 
-  function contextMenu() {
-    invoke('plugin:app-menu|popup')
-  }
+function contextMenu() {
+  invoke("plugin:app-menu|popup");
+}
 </script>
 
 <div class="grid gap-8 justify-items-start">
